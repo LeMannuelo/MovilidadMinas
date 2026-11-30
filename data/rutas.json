@@ -1,0 +1,54 @@
+{
+  "_nota": "Rutas del horario real 2026-2S (Documentos/Rutas Reales.pdf). Las coordenadas son de OpenStreetMap: porterías de los campus y paradas junto a las estaciones del Metro; verifique en sitio dónde se detiene el bus. El primer y el último paradero de cada ruta son terminales: al entrar al último, la ocupación vuelve a cero. Los trazados de data/trazados/ solo los usa el simulador; el mapa no dibuja rutas.",
+  "paraderos": {
+    "rio": { "nombre": "Campus Del Río", "lat": 6.263581, "lng": -75.574699 },
+    "volador": { "nombre": "Campus El Volador", "lat": 6.260651, "lng": -75.579627 },
+    "robledo": { "nombre": "Campus Robledo", "lat": 6.272879, "lng": -75.593262 },
+    "hospital": { "nombre": "Estación Metro Hospital", "lat": 6.2639, "lng": -75.564238 },
+    "suramericana": { "nombre": "Estación Metro Suramericana", "lat": 6.253001, "lng": -75.582419 },
+    "caribe": { "nombre": "Estación Metro Caribe", "lat": 6.27797, "lng": -75.57027 },
+
+    "minas-porteria-80": { "nombre": "Portería Av. 80 (Minas)", "lat": 6.2740646, "lng": -75.5925541 },
+    "minas-m8": { "nombre": "Bloque M8", "lat": 6.2754259, "lng": -75.5927721 },
+    "minas-m5": { "nombre": "Biblioteca (Bloque M5)", "lat": 6.2753006, "lng": -75.5911345 },
+    "minas-cafeteria": { "nombre": "Cafetería (Bloque M9A)", "lat": 6.2743675, "lng": -75.5917418 },
+    "minas-m1": { "nombre": "Portería Bloque M1", "lat": 6.2731536, "lng": -75.5923889 }
+  },
+  "rutas": [
+    {
+      "id": "rio-volador", "numero": "1", "grupo": "Entre sedes",
+      "nombre": "Del Río → El Volador", "descripcion": "Hasta 4 salidas por franja",
+      "paraderos": ["rio", "volador"]
+    },
+    {
+      "id": "volador-robledo", "numero": "2", "grupo": "Entre sedes",
+      "nombre": "El Volador → Robledo", "descripcion": "Hasta 9 salidas por franja",
+      "paraderos": ["volador", "robledo"]
+    },
+    {
+      "id": "robledo-volador", "numero": "3", "grupo": "Entre sedes",
+      "nombre": "Robledo → El Volador", "descripcion": "Hasta 9 salidas por franja",
+      "paraderos": ["robledo", "volador"]
+    },
+    {
+      "id": "metro-hospital", "numero": "4", "grupo": "Hacia el metro",
+      "nombre": "Estación Metro Hospital", "descripcion": "Hospital · Del Río · El Volador · Robledo",
+      "paraderos": ["hospital", "rio", "volador", "robledo"]
+    },
+    {
+      "id": "metro-suramericana", "numero": "5", "grupo": "Hacia el metro",
+      "nombre": "Estación Metro Suramericana", "descripcion": "Del Río · El Volador · Suramericana",
+      "paraderos": ["rio", "volador", "suramericana"]
+    },
+    {
+      "id": "metro-caribe", "numero": "6", "grupo": "Hacia el metro",
+      "nombre": "Estación Metro Caribe", "descripcion": "Del Río · El Volador · Caribe",
+      "paraderos": ["rio", "volador", "caribe"]
+    },
+    {
+      "id": "demo-robledo", "numero": "D", "grupo": "Demostración",
+      "nombre": "Demo a pie – Campus Robledo", "descripcion": "Recorrido corto para la presentación",
+      "paraderos": ["minas-porteria-80", "minas-m8", "minas-m5", "minas-cafeteria", "minas-m1"]
+    }
+  ]
+}

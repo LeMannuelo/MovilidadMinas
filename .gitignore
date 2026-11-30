@@ -1,0 +1,7 @@
+node_modules/
+.env
+CLAUDE.md
+# Registros de cada ejecución: se guardan aparte los de la demo que sirvan como evidencia.
+logs/*
+!logs/.gitkeep
+.env.example

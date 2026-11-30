@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4d7c2a"/>
+  <g fill="#fff">
+    <path fill-rule="evenodd" d="M168 112h176a40 40 0 0 1 40 40v168a40 40 0 0 1-40 40H168a40 40 0 0 1-40-40V152a40 40 0 0 1 40-40Zm6 34a18 18 0 0 0-18 18v72a18 18 0 0 0 18 18h164a18 18 0 0 0 18-18v-72a18 18 0 0 0-18-18Z"/>
+    <rect x="160" y="330" width="52" height="70" rx="14"/>
+    <rect x="300" y="330" width="52" height="70" rx="14"/>
+    <rect x="100" y="160" width="32" height="54" rx="10"/>
+    <rect x="380" y="160" width="32" height="54" rx="10"/>
+  </g>
+  <g fill="#4d7c2a">
+    <circle cx="182" cy="310" r="17"/>
+    <circle cx="330" cy="310" r="17"/>
+  </g>
+</svg>

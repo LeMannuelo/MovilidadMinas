@@ -1,0 +1,29 @@
+{
+  "name": "intercampus-prototipo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo demostrativo del sistema de monitoreo del transporte intercampus (UNAL Medellín)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "simular": "node scripts/simular-bus.js",
+    "resumen": "node scripts/resumen-csv.js",
+    "tunel": "cloudflared tunnel --protocol http2 --url http://localhost:3000",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "express": "^5.3.0",
+    "lucide-static": "^1.80.0",
+    "maplibre-gl": "^6.19.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

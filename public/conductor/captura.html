@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar paraderos · Intercampus</title>
+  <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <style>
+    .posicion { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+    pre { white-space: pre-wrap; word-break: break-all; background: var(--superficie-2); padding: 12px; border-radius: 10px; font-size: 0.85rem; margin: 0; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main class="pantalla">
+    <a href="./">← Volver a la vista del conductor</a>
+    <div>
+      <p class="marca-mini">Muévete a Tiempo · Herramienta</p>
+      <h1 class="titulo">Registrar paraderos</h1>
+    </div>
+    <section class="tarjeta">
+      <h2>Posición actual</h2>
+      <p class="posicion" id="posicion">Esperando GPS…</p>
+      <p class="tenue" id="precision"></p>
+      <p class="tenue">Párate donde se detiene el bus, espera a que la precisión baje de ±10 m y guarda el punto.</p>
+    </section>
+    <section class="tarjeta campo">
+      <label for="nombre">Nombre del paradero</label>
+      <div class="entrada"><input id="nombre" type="text" placeholder="Ej.: Bloque M8"></div>
+      <button id="guardar" class="boton boton--primario boton--ancho" disabled>Guardar punto aquí</button>
+    </section>
+    <section class="tarjeta campo">
+      <h2>Puntos guardados</h2>
+      <ol id="lista"></ol>
+      <p class="tenue">Copia el JSON y pégalo en <code>"paraderos"</code> de <code>data/rutas.json</code>; luego agrega los id a la ruta en orden.</p>
+      <pre id="json">{}</pre>
+      <div class="acciones">
+        <button id="copiar" class="boton boton--contorno">Copiar JSON</button>
+        <button id="borrar" class="boton">Borrar todo</button>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { h, leerLocal, guardarLocal, mostrarToast } from '/comun/util.js';
+    const $ = (id) => document.getElementById(id);
+    let puntos = leerLocal('captura.puntos', []);
+    let ultima = null;
+
+    const slug = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `paradero-${puntos.length + 1}`;
+
+    function pintar() {
+      $('lista').replaceChildren(...puntos.map((p) => h('li', {}, `${p.nombre} — ${p.lat}, ${p.lng} (±${p.precision} m)`)));
+      const json = Object.fromEntries(puntos.map((p) => [p.id, { nombre: p.nombre, lat: p.lat, lng: p.lng }]));
+      $('json').textContent = JSON.stringify(json, null, 2);
+    }
+
+    if (!window.isSecureContext) $('posicion').textContent = 'Se necesita HTTPS para leer el GPS (use la URL del túnel).';
+    navigator.geolocation?.watchPosition((pos) => {
+      ultima = pos;
+      $('posicion').textContent = `${pos.coords.latitude.toFixed(7)}, ${pos.coords.longitude.toFixed(7)}`;
+      $('precision').textContent = `Precisión ±${Math.round(pos.coords.accuracy)} m`;
+      $('guardar').disabled = false;
+    }, (e) => { $('posicion').textContent = `GPS: ${e.message}`; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+
+    $('guardar').addEventListener('click', () => {
+      if (!ultima) return;
+      const nombre = $('nombre').value.trim() || `Paradero ${puntos.length + 1}`;
+      let id = slug(nombre);
+      while (puntos.some((p) => p.id === id)) id = `${id}-2`;
+      puntos.push({ id, nombre, lat: +ultima.coords.latitude.toFixed(7), lng: +ultima.coords.longitude.toFixed(7), precision: Math.round(ultima.coords.accuracy) });
+      guardarLocal('captura.puntos', puntos);
+      $('nombre').value = '';
+      pintar();
+      mostrarToast(`Guardado: ${nombre}`);
+    });
+    $('copiar').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('json').textContent); mostrarToast('JSON copiado'); }
+      catch { mostrarToast('No se pudo copiar: selecciónelo a mano'); }
+    });
+    $('borrar').addEventListener('click', () => {
+      if (!confirm('¿Borrar todos los puntos guardados?')) return;
+      puntos = [];
+      guardarLocal('captura.puntos', puntos);
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

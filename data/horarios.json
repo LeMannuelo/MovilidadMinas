@@ -1,0 +1,1122 @@
+{
+ "_nota": "Horarios rutas UNAL Medellín, semestre 2026-2S (Documentos/Rutas Reales.pdf). Son referenciales y pueden variar por condiciones de movilidad.",
+ "franjas": [
+  {
+   "numero": 1,
+   "desde": "05:00",
+   "hasta": "06:00"
+  },
+  {
+   "numero": 2,
+   "desde": "07:00",
+   "hasta": "08:59"
+  },
+  {
+   "numero": 3,
+   "desde": "09:00",
+   "hasta": "10:59"
+  },
+  {
+   "numero": 4,
+   "desde": "11:00",
+   "hasta": "12:59"
+  },
+  {
+   "numero": 5,
+   "desde": "13:00",
+   "hasta": "14:59"
+  },
+  {
+   "numero": 6,
+   "desde": "15:00",
+   "hasta": "16:59"
+  },
+  {
+   "numero": 7,
+   "desde": "17:00",
+   "hasta": "18:59"
+  },
+  {
+   "numero": 8,
+   "desde": "19:00",
+   "hasta": "20:00"
+  }
+ ],
+ "rutas": {
+  "rio-volador": [
+   {
+    "id": "S1",
+    "franja": 1,
+    "horas": {
+     "rio": "05:30"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 2,
+    "horas": {
+     "rio": "07:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 2,
+    "horas": {
+     "rio": "07:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 2,
+    "horas": {
+     "rio": "07:45"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 3,
+    "horas": {
+     "rio": "09:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 3,
+    "horas": {
+     "rio": "09:30"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 3,
+    "horas": {
+     "rio": "09:35"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 3,
+    "horas": {
+     "rio": "09:45"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 4,
+    "horas": {
+     "rio": "11:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 4,
+    "horas": {
+     "rio": "11:30"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 4,
+    "horas": {
+     "rio": "11:35"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 4,
+    "horas": {
+     "rio": "11:45"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 5,
+    "horas": {
+     "rio": "13:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 5,
+    "horas": {
+     "rio": "13:30"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 5,
+    "horas": {
+     "rio": "13:35"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 5,
+    "horas": {
+     "rio": "13:45"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 6,
+    "horas": {
+     "rio": "15:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 6,
+    "horas": {
+     "rio": "15:30"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 6,
+    "horas": {
+     "rio": "15:35"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 6,
+    "horas": {
+     "rio": "15:45"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 7,
+    "horas": {
+     "rio": "17:20"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 7,
+    "horas": {
+     "rio": "17:30"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 7,
+    "horas": {
+     "rio": "17:35"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 7,
+    "horas": {
+     "rio": "17:45"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 8,
+    "horas": {
+     "rio": "19:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 8,
+    "horas": {
+     "rio": "19:45"
+    }
+   }
+  ],
+  "volador-robledo": [
+   {
+    "id": "S1",
+    "franja": 2,
+    "horas": {
+     "volador": "07:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 2,
+    "horas": {
+     "volador": "07:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 2,
+    "horas": {
+     "volador": "07:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 2,
+    "horas": {
+     "volador": "07:35"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 2,
+    "horas": {
+     "volador": "07:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 2,
+    "horas": {
+     "volador": "07:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 2,
+    "horas": {
+     "volador": "08:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 2,
+    "horas": {
+     "volador": "08:50"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 3,
+    "horas": {
+     "volador": "09:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 3,
+    "horas": {
+     "volador": "09:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 3,
+    "horas": {
+     "volador": "09:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 3,
+    "horas": {
+     "volador": "09:35"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 3,
+    "horas": {
+     "volador": "09:40"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 3,
+    "horas": {
+     "volador": "09:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 3,
+    "horas": {
+     "volador": "09:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 3,
+    "horas": {
+     "volador": "10:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 3,
+    "horas": {
+     "volador": "10:50"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 4,
+    "horas": {
+     "volador": "11:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 4,
+    "horas": {
+     "volador": "11:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 4,
+    "horas": {
+     "volador": "11:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 4,
+    "horas": {
+     "volador": "11:35"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 4,
+    "horas": {
+     "volador": "11:40"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 4,
+    "horas": {
+     "volador": "11:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 4,
+    "horas": {
+     "volador": "11:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 4,
+    "horas": {
+     "volador": "12:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 4,
+    "horas": {
+     "volador": "12:50"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 5,
+    "horas": {
+     "volador": "13:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 5,
+    "horas": {
+     "volador": "13:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 5,
+    "horas": {
+     "volador": "13:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 5,
+    "horas": {
+     "volador": "13:35"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 5,
+    "horas": {
+     "volador": "13:40"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 5,
+    "horas": {
+     "volador": "13:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 5,
+    "horas": {
+     "volador": "13:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 5,
+    "horas": {
+     "volador": "14:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 5,
+    "horas": {
+     "volador": "14:50"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 6,
+    "horas": {
+     "volador": "15:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 6,
+    "horas": {
+     "volador": "15:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 6,
+    "horas": {
+     "volador": "15:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 6,
+    "horas": {
+     "volador": "15:35"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 6,
+    "horas": {
+     "volador": "15:40"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 6,
+    "horas": {
+     "volador": "15:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 6,
+    "horas": {
+     "volador": "15:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 6,
+    "horas": {
+     "volador": "16:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 6,
+    "horas": {
+     "volador": "16:50"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 7,
+    "horas": {
+     "volador": "17:10"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 7,
+    "horas": {
+     "volador": "17:25"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 7,
+    "horas": {
+     "volador": "17:30"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 7,
+    "horas": {
+     "volador": "17:35"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 7,
+    "horas": {
+     "volador": "17:40"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 7,
+    "horas": {
+     "volador": "17:45"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 7,
+    "horas": {
+     "volador": "17:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 7,
+    "horas": {
+     "volador": "18:15"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 7,
+    "horas": {
+     "volador": "18:50"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 8,
+    "horas": {
+     "volador": "19:35"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 8,
+    "horas": {
+     "volador": "19:50"
+    }
+   }
+  ],
+  "robledo-volador": [
+   {
+    "id": "S2",
+    "franja": 1,
+    "horas": {
+     "robledo": "05:45"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 2,
+    "horas": {
+     "robledo": "07:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 2,
+    "horas": {
+     "robledo": "07:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 2,
+    "horas": {
+     "robledo": "07:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 2,
+    "horas": {
+     "robledo": "07:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 2,
+    "horas": {
+     "robledo": "07:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 2,
+    "horas": {
+     "robledo": "08:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 2,
+    "horas": {
+     "robledo": "08:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:05"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:50"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 3,
+    "horas": {
+     "robledo": "09:55"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 3,
+    "horas": {
+     "robledo": "10:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 3,
+    "horas": {
+     "robledo": "10:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:05"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:50"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 4,
+    "horas": {
+     "robledo": "11:55"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 4,
+    "horas": {
+     "robledo": "12:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 4,
+    "horas": {
+     "robledo": "12:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:05"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:50"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 5,
+    "horas": {
+     "robledo": "13:55"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 5,
+    "horas": {
+     "robledo": "14:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 5,
+    "horas": {
+     "robledo": "14:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:05"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:50"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 6,
+    "horas": {
+     "robledo": "15:55"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 6,
+    "horas": {
+     "robledo": "16:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 6,
+    "horas": {
+     "robledo": "16:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:05"
+    }
+   },
+   {
+    "id": "S2",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:10"
+    }
+   },
+   {
+    "id": "S3",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:25"
+    }
+   },
+   {
+    "id": "S4",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:40"
+    }
+   },
+   {
+    "id": "S5",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:45"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:50"
+    }
+   },
+   {
+    "id": "S7",
+    "franja": 7,
+    "horas": {
+     "robledo": "17:55"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 7,
+    "horas": {
+     "robledo": "18:05"
+    }
+   },
+   {
+    "id": "S9",
+    "franja": 7,
+    "horas": {
+     "robledo": "18:35"
+    }
+   },
+   {
+    "id": "S1",
+    "franja": 8,
+    "horas": {
+     "robledo": "19:05"
+    }
+   },
+   {
+    "id": "S6",
+    "franja": 8,
+    "horas": {
+     "robledo": "19:50"
+    }
+   },
+   {
+    "id": "S8",
+    "franja": 8,
+    "horas": {
+     "robledo": "20:05"
+    }
+   }
+  ],
+  "metro-hospital": [
+   {
+    "id": "Recorrido 1",
+    "franja": 1,
+    "horas": {
+     "hospital": "05:30",
+     "volador": "05:35",
+     "robledo": "05:50"
+    }
+   },
+   {
+    "id": "Recorrido 2",
+    "franja": 1,
+    "horas": {
+     "hospital": "05:30",
+     "rio": "05:35",
+     "volador": "05:40",
+     "robledo": "05:55"
+    }
+   },
+   {
+    "id": "Recorrido 3",
+    "franja": 2,
+    "horas": {
+     "hospital": "07:05",
+     "rio": "07:10",
+     "volador": "07:15",
+     "robledo": "07:30"
+    }
+   },
+   {
+    "id": "Recorrido 4",
+    "franja": 2,
+    "horas": {
+     "hospital": "07:10",
+     "rio": "07:15",
+     "volador": "07:20",
+     "robledo": "07:35"
+    }
+   },
+   {
+    "id": "Recorrido 5",
+    "franja": 7,
+    "horas": {
+     "volador": "17:00"
+    }
+   },
+   {
+    "id": "Recorrido 6",
+    "franja": 7,
+    "horas": {
+     "volador": "17:15"
+    }
+   },
+   {
+    "id": "Recorrido 7",
+    "franja": 8,
+    "horas": {
+     "volador": "19:30"
+    }
+   },
+   {
+    "id": "Recorrido 8",
+    "franja": 8,
+    "horas": {
+     "volador": "20:05"
+    }
+   },
+   {
+    "id": "Recorrido 9",
+    "franja": 8,
+    "horas": {
+     "volador": "20:20"
+    }
+   }
+  ],
+  "metro-suramericana": [
+   {
+    "id": "Recorrido 1",
+    "franja": 7,
+    "horas": {
+     "volador": "18:15"
+    }
+   },
+   {
+    "id": "Recorrido 2",
+    "franja": 7,
+    "horas": {
+     "volador": "18:20"
+    }
+   },
+   {
+    "id": "Recorrido 3",
+    "franja": 8,
+    "horas": {
+     "rio": "20:10",
+     "volador": "20:15"
+    }
+   }
+  ],
+  "metro-caribe": [
+   {
+    "id": "Recorrido 1",
+    "franja": 8,
+    "horas": {
+     "rio": "19:05",
+     "volador": "19:15"
+    }
+   }
+  ]
+ }
+}

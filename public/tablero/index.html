@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero · Muévete a Tiempo</title>
+  <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <link rel="stylesheet" href="tablero.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="logo logo--chico"><i data-ic="bus-front"></i></div>
+    <div class="cabecera__texto"><strong>Muévete a Tiempo · Tablero</strong><span>Unidad de Transporte y Mantenimiento · prototipo</span></div>
+    <span class="espaciador"></span>
+    <span class="tenue" id="info-config"></span>
+    <span class="chip chip--punto" id="chip-conexion">Conectando…</span>
+    <strong class="reloj" id="reloj"></strong>
+    <button id="btn-qr" class="boton boton--primario boton--chico" type="button"><i data-ic="smartphone"></i> Conectar celulares</button>
+  </header>
+
+  <div class="tablero">
+    <div class="mapa-envoltura">
+      <div id="mapa" class="mapa-tablero"></div>
+      <div id="enfoque" class="enfoque"></div>
+    </div>
+    <aside class="panel">
+      <section class="kpis">
+        <div class="kpi"><span>Buses en servicio</span><strong id="kpi-buses">0</strong></div>
+        <div class="kpi"><span>Pasajeros a bordo</span><strong id="kpi-pasajeros">0</strong></div>
+        <div class="kpi" id="kpi-detenidos-caja"><span>Detenidos</span><strong id="kpi-detenidos">0</strong></div>
+      </section>
+      <section>
+        <h2 class="panel__titulo">Novedades <span class="tenue" id="cuenta-novedades"></span></h2>
+        <div id="lista-novedades" class="lista"></div>
+      </section>
+      <section>
+        <h2 class="panel__titulo">Flota</h2>
+        <div id="lista-flota" class="lista"></div>
+      </section>
+      <footer class="tenue" id="pie"></footer>
+    </aside>
+  </div>
+
+  <div id="capa-qr" class="capa-qr" hidden>
+    <div class="capa-qr__caja" role="dialog" aria-modal="true" aria-labelledby="titulo-qr">
+      <h2 id="titulo-qr" class="titulo">Abre la vista en tu celular</h2>
+      <div class="qrs">
+        <figure>
+          <img id="qr-estudiante" alt="Código QR de la vista del estudiante" width="260" height="260">
+          <figcaption><strong>Estudiante</strong><code id="url-estudiante"></code></figcaption>
+        </figure>
+        <figure>
+          <img id="qr-conductor" alt="Código QR de la vista del conductor" width="260" height="260">
+          <figcaption><strong>Conductor</strong><code id="url-conductor"></code></figcaption>
+        </figure>
+      </div>
+      <div class="campo">
+        <label for="sel-base">Dirección del servidor</label>
+        <select id="sel-base" class="entrada"></select>
+        <div class="entrada" id="caja-base" hidden><input id="txt-base" type="url" placeholder="https://….trycloudflare.com"></div>
+      </div>
+      <p class="aviso-qr" id="aviso-base"></p>
+      <button id="btn-cerrar-qr" class="boton boton--oscuro" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.min.js"></script>
+  <script type="module" src="tablero.js"></script>
+</body>
+</html>

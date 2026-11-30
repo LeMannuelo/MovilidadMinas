@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Intercampus UNAL · Muévete a Tiempo</title>
+  <meta name="theme-color" content="#4d7c2a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/estudiante-192.png">
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <link rel="stylesheet" href="estudiante.css">
+</head>
+<body>
+  <!-- Inicio de sesión (simulado: el prototipo no incluye autenticación) -->
+  <main id="p-login" class="login-est" hidden>
+    <section class="login-est__heroe">
+      <div class="login-est__sede">
+        <div class="logo logo--blanco"><i data-ic="bus-front"></i></div>
+        <div><span>Universidad Nacional de Colombia</span><strong>Sede Medellín</strong></div>
+      </div>
+      <h1><span>Muévete</span><strong>a tiempo</strong></h1>
+      <p class="login-est__con">con Intercampus UNAL</p>
+      <p>Mira dónde viene tu bus y cuántas sillas libres tiene antes de llegar al paradero.</p>
+    </section>
+    <form id="form-login" class="login-est__form">
+      <div>
+        <h2>Inicia sesión</h2>
+        <p class="subtitulo">Usa tu cuenta institucional @unal.edu.co</p>
+      </div>
+      <div class="entrada">
+        <i data-ic="user"></i>
+        <input id="usuario" autocomplete="username" autocapitalize="none" placeholder="usuario" required>
+        <span class="sufijo">@unal.edu.co</span>
+      </div>
+      <label class="casilla"><input id="acepto" type="checkbox"> Acepto la Política de Tratamiento de Datos Personales (Ley 1581 de 2012).</label>
+      <div class="aviso aviso--verde"><i data-ic="bus"></i><span>Prototipo: la cuenta no se verifica.</span></div>
+      <button id="btn-ingresar" class="boton boton--primario boton--ancho" type="submit" disabled>Ingresar</button>
+      <p class="tenue centrado">Acceso exclusivo para estudiantes con cuenta @unal.edu.co</p>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header class="cabecera-app">
+      <div class="logo logo--chico"><i data-ic="bus-front"></i></div>
+      <div class="cabecera-app__texto"><strong>Intercampus UNAL</strong><span>Muévete a Tiempo · Sede Medellín</span></div>
+      <button id="avatar" class="avatar" type="button" title="Cerrar sesión">--</button>
+    </header>
+
+    <!-- Pestaña Rutas: elegir ruta y paradero -->
+    <section id="t-rutas" class="pestana">
+      <div id="v-rutas" class="contenido-app">
+        <div>
+          <h1 class="titulo">Elige tu ruta</h1>
+          <p class="subtitulo" id="resumen-rutas"></p>
+        </div>
+        <div id="filtros-rutas" class="filtros"></div>
+        <div id="lista-rutas" class="lista-rutas"></div>
+      </div>
+
+      <!-- Llegadas en el paradero -->
+      <div id="v-llegadas" class="contenido-app" hidden>
+        <div class="titulo-llegadas">
+          <button id="btn-atras" class="redondo" type="button" aria-label="Volver a las rutas"><i data-ic="arrow-left"></i></button>
+          <div>
+            <h1 id="l-ruta">—</h1>
+            <p class="subtitulo" id="l-paradero">—</p>
+          </div>
+        </div>
+        <div class="mapa-envoltura">
+          <div id="mapa" class="mapa"></div>
+          <span id="l-vivo" class="pildora-mapa">En vivo</span>
+        </div>
+        <div id="l-novedades"></div>
+        <div class="fila-titulo"><h2>Próximos buses</h2><span class="tenue">Tiempo real · GPS</span></div>
+        <div id="l-buses" class="lista-llegadas"></div>
+      </div>
+    </section>
+
+    <!-- Pestaña Novedades -->
+    <section id="t-novedades" class="pestana" hidden>
+      <div class="contenido-app">
+        <div>
+          <h1 class="titulo">Novedades</h1>
+          <p class="subtitulo">Reportadas por los conductores · tiempo real</p>
+        </div>
+        <div id="filtros-novedades" class="filtros"></div>
+        <div id="lista-novedades" class="lista-novedades"></div>
+      </div>
+    </section>
+
+    <!-- Pestaña Horarios -->
+    <section id="t-horarios" class="pestana" hidden>
+      <div class="contenido-app">
+        <div>
+          <h1 class="titulo">Horarios programados</h1>
+          <p class="subtitulo">Programación de referencia de la Unidad de Transporte</p>
+        </div>
+        <label class="tarjeta selector-ruta">
+          <span class="selector-ruta__icono"><i data-ic="bus-front"></i></span>
+          <span class="selector-ruta__texto"><span class="tenue">Ruta seleccionada</span><select id="sel-horario"></select></span>
+        </label>
+        <div class="fila-titulo"><span class="tenue">Salidas por franja horaria</span><span class="tenue" id="num-franjas"></span></div>
+        <div id="lista-franjas" class="lista-franjas"></div>
+        <p class="tenue">Los horarios son referenciales y pueden variar por condiciones de movilidad.</p>
+      </div>
+    </section>
+
+    <nav class="pestanas">
+      <button class="pestana-boton activa" data-pestana="t-rutas" type="button"><i data-ic="map"></i><span>Rutas</span></button>
+      <button class="pestana-boton" data-pestana="t-novedades" type="button"><i data-ic="bell"></i><span>Novedades</span><b id="badge-novedades" class="badge" hidden>0</b></button>
+      <button class="pestana-boton" data-pestana="t-horarios" type="button"><i data-ic="clock"></i><span>Horarios</span></button>
+    </nav>
+  </div>
+
+  <script src="/socket.io/socket.io.min.js"></script>
+  <script type="module" src="estudiante.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "id": "/estudiante/",
+  "name": "Intercampus UNAL – Muévete a Tiempo",
+  "short_name": "Intercampus",
+  "description": "Ubicación, tiempo de llegada y sillas libres de los buses intercampus (prototipo UNAL Medellín).",
+  "lang": "es",
+  "start_url": "/estudiante/",
+  "scope": "/estudiante/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5f1",
+  "theme_color": "#4d7c2a",
+  "icons": [
+    { "src": "/iconos/estudiante-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/estudiante-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/estudiante-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

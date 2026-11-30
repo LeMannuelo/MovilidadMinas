@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muévete a Tiempo · Prototipo</title>
+  <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <style>
+    .portada { display: grid; justify-items: center; gap: 10px; text-align: center; margin: 24px 0 8px; }
+    .portada h1 { font-size: 2.1rem; color: var(--verde-oscuro); }
+    .vistas { display: grid; gap: 12px; }
+    .vista { text-decoration: none; color: inherit; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <main class="pantalla">
+    <div class="portada">
+      <div class="logo logo--grande"><span class="ic" style="--ic:url(/vendor/iconos/bus-front.svg)"></span></div>
+      <h1>Muévete a Tiempo</h1>
+      <p class="subtitulo">Prototipo del monitoreo intercampus · UNAL Medellín</p>
+    </div>
+    <nav class="vistas">
+      <a class="opcion vista" href="/conductor/">
+        <span class="opcion__numero"><span class="ic" style="--ic:url(/vendor/iconos/bus-front.svg)"></span></span>
+        <span class="opcion__texto"><strong>Conductor</strong><span>Envía la posición, cuenta pasajeros y reporta novedades.</span></span>
+      </a>
+      <a class="opcion vista" href="/estudiante/">
+        <span class="opcion__numero"><span class="ic" style="--ic:url(/vendor/iconos/user.svg)"></span></span>
+        <span class="opcion__texto"><strong>Estudiante</strong><span>Dónde viene el bus, cuándo llega y cuántas sillas tiene libres.</span></span>
+      </a>
+      <a class="opcion vista" href="/tablero/">
+        <span class="opcion__numero"><span class="ic" style="--ic:url(/vendor/iconos/map.svg)"></span></span>
+        <span class="opcion__texto"><strong>Tablero</strong><span>Flota en vivo y novedades para la Unidad de Transporte.</span></span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

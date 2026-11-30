@@ -1,0 +1,16 @@
+{
+  "_nota": "Flota de ejemplo: los 11 buses de la sección 13.6. Reemplace las sillas por las de cada vehículo (capacidad legal, Decreto 1079 de 2015). El simulador usa por defecto los últimos de la lista.",
+  "buses": [
+    { "id": "bus-01", "nombre": "Bus 01", "sillas": 40 },
+    { "id": "bus-02", "nombre": "Bus 02", "sillas": 40 },
+    { "id": "bus-03", "nombre": "Bus 03", "sillas": 40 },
+    { "id": "bus-04", "nombre": "Bus 04", "sillas": 40 },
+    { "id": "bus-05", "nombre": "Bus 05", "sillas": 40 },
+    { "id": "bus-06", "nombre": "Bus 06", "sillas": 40 },
+    { "id": "bus-07", "nombre": "Bus 07", "sillas": 40 },
+    { "id": "bus-08", "nombre": "Bus 08", "sillas": 40 },
+    { "id": "bus-09", "nombre": "Bus 09", "sillas": 40 },
+    { "id": "bus-10", "nombre": "Bus 10", "sillas": 40 },
+    { "id": "bus-11", "nombre": "Bus 11", "sillas": 40 }
+  ]
+}

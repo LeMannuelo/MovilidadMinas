@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Conductor · Muévete a Tiempo</title>
+  <meta name="theme-color" content="#4d7c2a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/conductor-192.png">
+  <link rel="stylesheet" href="/comun/estilos.css">
+  <link rel="stylesheet" href="conductor.css">
+</head>
+<body>
+  <!-- 1. Inicio de sesión (simulado: el prototipo no incluye autenticación) -->
+  <main id="p-login" class="pantalla login" hidden>
+    <div class="login__marca">
+      <div class="logo logo--grande"><i data-ic="bus-front"></i></div>
+      <h1 class="login__nombre">Muévete a Tiempo</h1>
+      <p class="subtitulo">App de conductores · Intercampus UNAL</p>
+    </div>
+    <form id="form-login" class="tarjeta login__tarjeta">
+      <h2>Inicia sesión</h2>
+      <p class="subtitulo">Accede con tu correo institucional</p>
+      <div class="campo">
+        <label for="usuario">Correo institucional</label>
+        <div class="entrada">
+          <input id="usuario" autocomplete="username" autocapitalize="none" placeholder="usuario" required>
+          <span class="sufijo">@unal.edu.co</span>
+        </div>
+      </div>
+      <div class="aviso aviso--verde"><i data-ic="bus"></i><span>Prototipo: la cuenta no se verifica. En la siguiente pantalla eliges el bus y la ruta.</span></div>
+      <button class="boton boton--primario boton--ancho" type="submit">Continuar <i data-ic="arrow-right"></i></button>
+    </form>
+    <span class="espaciador"></span>
+    <p class="tenue login__pie">Al ingresar, aceptas la política de tratamiento de datos según la Ley 1581 de 2012.</p>
+  </main>
+
+  <!-- 2. Bus y ruta -->
+  <main id="p-ruta" class="pantalla" hidden>
+    <div>
+      <p class="marca-mini">Muévete a Tiempo · Conductor</p>
+      <h1 class="titulo" id="saludo">Hola, conductor</h1>
+    </div>
+    <section class="tarjeta bus-asignado">
+      <div class="logo"><i data-ic="bus-front"></i></div>
+      <label class="bus-asignado__texto">
+        <span class="tenue">Bus asignado</span>
+        <select id="sel-bus" class="bus-asignado__select"></select>
+      </label>
+      <span class="chip chip--punto" id="chip-conexion">Conectando…</span>
+    </section>
+    <div>
+      <h2 class="seccion">Selecciona la ruta</h2>
+      <p class="subtitulo">Elige el recorrido que vas a iniciar</p>
+    </div>
+    <div id="lista-rutas" class="lista-rutas"></div>
+    <p id="aviso-seguro" class="aviso aviso--ambar" hidden></p>
+    <div class="barra-inferior">
+      <div class="barra-inferior__fila"><span class="tenue">Ruta seleccionada</span><strong id="ruta-elegida">—</strong></div>
+      <button id="btn-iniciar" class="boton boton--primario boton--ancho" disabled>Iniciar recorrido <i data-ic="arrow-right"></i></button>
+    </div>
+  </main>
+
+  <!-- 3. Recorrido en curso -->
+  <main id="p-recorrido" class="pantalla" hidden>
+    <div class="cabecera-recorrido">
+      <div class="cabecera-recorrido__fila">
+        <span class="insignia" id="r-insignia">Ruta 1</span>
+        <span class="tenue" id="r-bus-tiempo">Bus 01 · 00:00:00</span>
+        <span class="espaciador"></span>
+        <span class="chip chip--verde chip--punto" id="r-vivo">En vivo</span>
+      </div>
+      <h1 class="titulo" id="r-nombre">—</h1>
+    </div>
+
+    <section class="indicadores">
+      <button class="indicador" id="ind-internet" type="button"><i data-ic="wifi"></i><strong>Internet</strong><span class="indicador__valor">…</span></button>
+      <button class="indicador" id="ind-gps" type="button"><i data-ic="map-pin"></i><strong>GPS</strong><span class="indicador__valor">…</span></button>
+      <button class="indicador" id="ind-envio" type="button"><i data-ic="cloud"></i><strong>Envío</strong><span class="indicador__valor">…</span></button>
+      <button class="indicador" id="ind-pantalla" type="button"><i data-ic="smartphone"></i><strong>Pantalla</strong><span class="indicador__valor">…</span></button>
+    </section>
+
+    <section class="tarjeta ocupacion">
+      <div class="ocupacion__fila">
+        <div>
+          <span class="tenue">Ocupación actual</span>
+          <p class="ocupacion__cifra"><strong id="ocupacion">0</strong><span id="sillas">/ 40</span></p>
+        </div>
+        <div class="ocupacion__libres"><strong id="libres">40</strong><span>sillas libres</span></div>
+      </div>
+      <div class="progreso progreso--ambar"><div id="barra-ocupacion" style="width:0%"></div></div>
+      <div class="ocupacion__botones">
+        <button id="btn-baja" class="boton boton--contorno conteo" type="button"><i data-ic="minus"></i> Baja</button>
+        <button id="btn-sube" class="boton boton--primario conteo" type="button"><i data-ic="plus"></i> Sube</button>
+      </div>
+      <p class="tenue ocupacion__pie" id="enviados">Enviados: 0 · Pendientes por sincronizar: 0</p>
+    </section>
+
+    <section class="tarjeta siguiente">
+      <div class="siguiente__icono"><i data-ic="map-pin"></i></div>
+      <div class="siguiente__texto">
+        <span class="tenue" id="etiqueta-siguiente">Siguiente paradero</span>
+        <strong id="siguiente">—</strong>
+      </div>
+      <div class="siguiente__eta"><strong id="eta">—</strong><span class="tenue" id="eta-sub"></span></div>
+    </section>
+
+    <span class="espaciador"></span>
+    <div class="acciones">
+      <button id="btn-novedad" class="boton boton--ambar" type="button"><i data-ic="flag"></i> Reportar novedad</button>
+      <button id="btn-finalizar" class="boton boton--oscuro" type="button"><i data-ic="square"></i> Finalizar</button>
+    </div>
+  </main>
+
+  <!-- 4. Reportar novedad -->
+  <main id="p-novedad" class="pantalla" hidden>
+    <button id="btn-volver-novedad" class="volver" type="button"><i data-ic="arrow-left"></i> Volver al recorrido</button>
+    <div>
+      <h1 class="titulo">Reportar novedad</h1>
+      <p class="subtitulo" id="novedad-contexto">Se adjunta tu ubicación actual</p>
+    </div>
+    <h2 class="seccion-chica">¿Qué pasó?</h2>
+    <div id="tipos-novedad" class="tipos-novedad"></div>
+    <h2 class="seccion-chica">Retraso estimado</h2>
+    <div id="retrasos" class="retrasos"></div>
+    <span class="espaciador"></span>
+    <p class="tenue centrado">Lo reciben la Unidad de Transporte y los estudiantes de la ruta</p>
+    <button id="btn-enviar-novedad" class="boton boton--primario boton--ancho" type="button" disabled>Enviar reporte</button>
+  </main>
+
+  <!-- 5. Recorrido finalizado -->
+  <main id="p-fin" class="pantalla" hidden>
+    <div class="fin__cabecera">
+      <div class="fin__check"><i data-ic="check"></i></div>
+      <div>
+        <h1 class="titulo">Recorrido finalizado</h1>
+        <p class="subtitulo" id="fin-contexto">—</p>
+      </div>
+    </div>
+    <section class="tarjeta">
+      <h2 class="seccion-chica">Resumen</h2>
+      <div class="resumen">
+        <div><span class="tenue">Duración</span><strong id="fin-duracion">—</strong></div>
+        <div><span class="tenue">Ocupación máxima</span><strong id="fin-maxima">—</strong></div>
+        <div><span class="tenue">Subieron</span><strong id="fin-subieron">—</strong></div>
+        <div><span class="tenue">Bajaron</span><strong id="fin-bajaron">—</strong></div>
+      </div>
+      <div class="resumen__novedades"><span class="tenue">Novedades reportadas</span><strong id="fin-novedades">0</strong></div>
+    </section>
+    <div class="aviso aviso--verde"><i data-ic="rotate-ccw"></i><div><strong>Ocupación reiniciada a 0</strong><br>El bus queda listo para el siguiente recorrido</div></div>
+    <span class="espaciador"></span>
+    <button id="btn-nuevo" class="boton boton--primario boton--ancho" type="button">Nuevo recorrido</button>
+    <button id="btn-salir" class="boton boton--texto" type="button">Cerrar sesión</button>
+  </main>
+
+  <script src="/socket.io/socket.io.min.js"></script>
+  <script type="module" src="conductor.js"></script>
+</body>
+</html>
