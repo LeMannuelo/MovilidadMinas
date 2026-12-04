@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/iconos/conductor-192.png">
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="/comun/estilos.css">
   <link rel="stylesheet" href="conductor.css">
 </head>
@@ -81,6 +82,22 @@
       <button class="indicador" id="ind-pantalla" type="button"><i data-ic="smartphone"></i><strong>Pantalla</strong><span class="indicador__valor">…</span></button>
     </section>
 
+    <!-- Mapa con los paraderos de la ruta para guiarse en el recorrido -->
+    <section class="tarjeta mapa-conductor">
+      <div class="mapa-conductor__mapa">
+        <div id="mapa" class="mapa"></div>
+        <button id="btn-centrar" class="btn-centrar" type="button" hidden><i data-ic="locate-fixed"></i> Centrar</button>
+      </div>
+      <div class="siguiente">
+        <div class="siguiente__icono"><i data-ic="map-pin"></i></div>
+        <div class="siguiente__texto">
+          <span class="tenue" id="etiqueta-siguiente">Siguiente paradero</span>
+          <strong id="siguiente">—</strong>
+        </div>
+        <div class="siguiente__eta"><strong id="eta">—</strong><span class="tenue" id="eta-sub"></span></div>
+      </div>
+    </section>
+
     <section class="tarjeta ocupacion">
       <div class="ocupacion__fila">
         <div>
@@ -95,15 +112,6 @@
         <button id="btn-sube" class="boton boton--primario conteo" type="button"><i data-ic="plus"></i> Sube</button>
       </div>
       <p class="tenue ocupacion__pie" id="enviados">Enviados: 0 · Pendientes por sincronizar: 0</p>
-    </section>
-
-    <section class="tarjeta siguiente">
-      <div class="siguiente__icono"><i data-ic="map-pin"></i></div>
-      <div class="siguiente__texto">
-        <span class="tenue" id="etiqueta-siguiente">Siguiente paradero</span>
-        <strong id="siguiente">—</strong>
-      </div>
-      <div class="siguiente__eta"><strong id="eta">—</strong><span class="tenue" id="eta-sub"></span></div>
     </section>
 
     <span class="espaciador"></span>

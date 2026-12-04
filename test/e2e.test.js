@@ -150,6 +150,22 @@ test('flujo completo: posición, ocupación, detenido, novedad, salas por ruta y
     }
   });
 
+  await t.test('varios conductores a la vez, cada uno con su bus; un bus en uso no se puede tomar', async () => {
+    const intruso = await conectar();
+    const rechazo = await intruso.emitWithAck('iniciar-recorrido', { busId: 'bus-01', rutaId: 'demo-robledo' });
+    assert.equal(rechazo.ok, false);
+    assert.match(rechazo.error, /ya está en recorrido/);
+    const enServicio = await (await fetch(`${base}/api/en-servicio`)).json();
+    assert.ok(enServicio.some((b) => b.busId === 'bus-01' && b.conectado));
+
+    const segundo = await conectar();
+    assert.equal((await segundo.emitWithAck('iniciar-recorrido', { busId: 'bus-04', rutaId: 'demo-robledo' })).ok, true);
+    const ambos = esperarEvento(estudiante, 'flota', (m) => busDe(m, 'bus-01') && busDe(m, 'bus-04')?.lat === BIBLIOTECA.lat);
+    await enviarPosicion(segundo, 'bus-04', 'demo-robledo', BIBLIOTECA);
+    await ambos;
+    await segundo.emitWithAck('finalizar-recorrido', { busId: 'bus-04' });
+  });
+
   await t.test('cada estudiante recibe solo los buses de su ruta', async () => {
     const otro = await conectar();
     await otro.emitWithAck('iniciar-recorrido', { busId: 'bus-03', rutaId: 'volador-robledo' });

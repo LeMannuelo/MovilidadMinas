@@ -4,6 +4,7 @@ import {
   ESTILO_NOVEDAD, cargarDatos, cronometro, formatearDuracion, formatearEta, guardarLocal, h, icono, leerLocal,
   mostrarToast, pintarIconos,
 } from '/comun/util.js';
+import { crearCapaBuses, crearCapaParaderos, crearMapa, encuadrar } from '/comun/mapa.js';
 
 const $ = (id) => document.getElementById(id);
 const socket = window.io(); // Socket.IO se reconecta solo si se cae la red.
@@ -25,6 +26,11 @@ let ultimaConfirmacion = 0;
 let wakeLock = null;
 let estadoPantalla = 'pendiente';
 let novedadElegida = { tipo: null, retraso: null };
+// Mapa del recorrido: paraderos de la ruta y la posición propia
+let mapa = null;
+let capaPropia = null;
+const capasParaderos = new Map(); // rutaId → capa de paraderos
+let seguir = true; // el mapa sigue al conductor hasta que lo arrastre; "Centrar" lo reactiva
 
 const RETRASO_CORTO = { 'menos-5': '< 5 min', '5-15': '5–15 min', 'mas-15': '> 15 min' };
 
@@ -65,7 +71,6 @@ async function iniciar() {
     return;
   }
   sillas = datos.buses[0]?.sillas ?? 40;
-  $('sel-bus').append(...datos.buses.map((b) => h('option', { value: b.id, selected: b.id === seleccion.busId }, b.nombre)));
   if (!seleccion.rutaId || !datos.rutas.has(seleccion.rutaId)) seleccion.rutaId = null;
   pintarRutas();
   pintarTiposNovedad();
@@ -98,8 +103,27 @@ $('form-login').addEventListener('submit', (e) => {
 function mostrarSeleccion() {
   $('saludo').textContent = `Hola, ${usuario.split(/[._]/)[0]}`;
   pintarConexion();
+  pintarBuses();
   pintarRutas();
   mostrar('p-ruta');
+}
+
+/**
+ * Lista de buses: marca los que ya están en recorrido desde otro celular (pueden circular varios a la
+ * vez, pero cada conductor con su propio bus) y deja elegido uno libre.
+ */
+async function pintarBuses() {
+  let enServicio = [];
+  try {
+    enServicio = await (await fetch('/api/en-servicio', { cache: 'no-store' })).json();
+  } catch {
+    /* sin conexión: se muestran todos como libres; el servidor igual rechaza un bus ocupado */
+  }
+  const ocupados = new Map(enServicio.filter((b) => b.conectado).map((b) => [b.busId, b.rutaId]));
+  const libre = (id) => !ocupados.has(id);
+  const elegido = seleccion.busId && libre(seleccion.busId) ? seleccion.busId : datos.buses.find((b) => libre(b.id))?.id;
+  $('sel-bus').replaceChildren(...datos.buses.map((b) => h('option', { value: b.id, selected: b.id === elegido },
+    libre(b.id) ? b.nombre : `${b.nombre} · en recorrido (${numeroRuta(datos.rutas.get(ocupados.get(b.id)))})`)));
 }
 
 function pintarRutas() {
@@ -142,6 +166,7 @@ async function comenzar() {
   $('btn-iniciar').disabled = false;
   if (!r?.ok) {
     mostrarToast(r?.error ?? 'Sin conexión con el servidor');
+    pintarBuses(); // p. ej., el bus ya lo tomó otro conductor: se actualiza la lista
     return;
   }
   recorrido = { busId, rutaId, inicio: Date.now() };
@@ -167,7 +192,75 @@ function mostrarRecorrido() {
   pintarTiempo();
   mostrar('p-recorrido');
   activarSensores();
+  prepararMapa();
 }
+
+// ---------------------------------------------------------------- Mapa del recorrido
+
+const paraderosDe = (rutaId) => datos.rutas.get(rutaId).paraderos.map((id) => ({ id, ...datos.paraderos[id] }));
+
+async function prepararMapa() {
+  if (!mapa) {
+    try {
+      mapa = await crearMapa($('mapa'));
+    } catch (error) {
+      $('mapa').replaceChildren(h('p', { class: 'tenue centrado' }, `No se pudo cargar el mapa: ${error.message}`));
+      return;
+    }
+    capaPropia = crearCapaBuses(mapa, { etiquetaDe: () => 'Tú', clase: 'propio' });
+    // Si el conductor arrastra el mapa, deja de seguirlo hasta que pulse "Centrar".
+    mapa.on('dragstart', () => {
+      seguir = false;
+      $('btn-centrar').hidden = false;
+    });
+  }
+  if (!recorrido) return;
+  mapa.resize();
+  for (const [id, capa] of capasParaderos) capa.mostrar(id === recorrido.rutaId);
+  if (!capasParaderos.has(recorrido.rutaId)) capasParaderos.set(recorrido.rutaId, crearCapaParaderos(mapa, paraderosDe(recorrido.rutaId)));
+  marcarParaderos(ultimoResumen);
+  seguir = true;
+  $('btn-centrar').hidden = true;
+  // Primero se ve toda la ruta; con la primera posición, el mapa pasa a seguir al conductor.
+  encuadrar(mapa, paraderosDe(recorrido.rutaId), { padding: 50, maxZoom: 17 });
+  pintarPosicionPropia();
+}
+
+/** Marca en el mapa el paradero siguiente, el actual y los que ya pasaron, según el servidor. */
+function marcarParaderos(bus) {
+  const capa = recorrido && capasParaderos.get(recorrido.rutaId);
+  if (!capa) return;
+  if (!bus || bus.rutaId !== recorrido.rutaId) {
+    capa.marcar({});
+    return;
+  }
+  const estados = {};
+  for (const [id, eta] of Object.entries(bus.etas)) {
+    if (eta.estado === 'aqui') estados[id] = 'aqui';
+    else if (eta.estado === 'pasado') estados[id] = 'pasado';
+  }
+  if (bus.siguiente) estados[bus.siguiente] = 'siguiente'; // también estando en un paradero: hacia dónde sigue
+  capa.marcar(estados);
+}
+
+/** Mueve el marcador "Tú" con cada posición del GPS (sin esperar al servidor). */
+function pintarPosicionPropia() {
+  if (!capaPropia) return;
+  if (!recorrido || !ultimaFix) {
+    capaPropia.actualizar([]);
+    return;
+  }
+  const { latitude: lat, longitude: lng } = ultimaFix.coords;
+  capaPropia.actualizar([{ busId: 'propio', nombre: 'Tú', lat, lng, estado: ultimoResumen?.estado === 'detenido' ? 'detenido' : 'en-ruta' }]);
+  // Zoom 16: a pie se alcanzan a ver el paradero actual y el siguiente (están a unos 150 m).
+  if (seguir) mapa.easeTo({ center: [lng, lat], zoom: Math.max(mapa.getZoom(), 16), duration: 500 });
+}
+
+$('btn-centrar').addEventListener('click', () => {
+  seguir = true;
+  $('btn-centrar').hidden = true;
+  pintarPosicionPropia();
+});
 
 const guardarEstado = () => recorrido && guardarLocal('conductor.recorrido', { ...recorrido, ocupacion });
 
@@ -215,6 +308,7 @@ function activarSensores() {
       errorGps = null;
       if (debeEnviar()) enviarPosicion();
       pintarIndicadores();
+      pintarPosicionPropia();
     },
     (error) => {
       errorGps = error.code === error.PERMISSION_DENIED ? 'Sin permiso' : 'Buscando';
@@ -232,6 +326,8 @@ function detenerSensores() {
   ultimaFix = null;
   ultimoEnvio = 0;
   ultimaConfirmacion = 0;
+  ultimoResumen = null;
+  capaPropia?.actualizar([]);
 }
 
 // Wake Lock: evita que la pantalla se apague, porque con la pantalla apagada el navegador deja de dar
@@ -391,6 +487,7 @@ function pintarOcupacion() {
 function pintarResumen(bus) {
   if (!bus) return;
   ultimoResumen = bus;
+  marcarParaderos(bus);
   if (pendientes === 0) ocupacion = bus.ocupacion; // p. ej., se reinició al llegar al terminal
   sillas = bus.sillas;
   guardarEstado();

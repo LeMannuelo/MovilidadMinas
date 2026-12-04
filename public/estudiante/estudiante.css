@@ -55,19 +55,25 @@
 .ruta.abierta { border-color: var(--verde); }
 .ruta > .opcion { border: none; border-radius: 0; }
 .ruta.abierta > .opcion { background: var(--superficie); }
-.paradas { display: grid; padding: 0 16px 14px; }
-.paradas__titulo { font-size: 0.85rem; color: var(--texto-2); margin: 4px 0 6px; }
+/* Paraderos de la ruta, en orden, unidos por una línea; cada uno con el próximo bus que llega */
+.paradas { display: grid; padding: 6px 4px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 20px; }
 .parada {
-  position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 6px 10px 32px; background: none; border: none;
-  text-align: left; cursor: pointer; border-radius: 12px; font-weight: 500;
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 52px; background: none; border: none;
+  text-align: left; cursor: pointer; border-radius: 14px; width: 100%;
 }
 .parada:hover { background: var(--verde-suave); }
-.parada::before { content: ""; position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 3px solid var(--verde); background: #fff; z-index: 1; }
-.parada::after { content: ""; position: absolute; left: 15px; top: 0; bottom: 0; width: 4px; background: var(--verde); }
-.parada:first-of-type::after { top: 50%; }
+.parada__numero {
+  position: absolute; left: 12px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; z-index: 1;
+  display: grid; place-items: center; background: var(--verde); color: #fff; font-weight: 700; font-size: 0.85rem; border: 3px solid #fff;
+}
+.parada::after { content: ""; position: absolute; left: 24px; top: 0; bottom: 0; width: 4px; background: var(--verde-borde); }
+.parada:first-child::after { top: 50%; }
 .parada:last-child::after { bottom: 50%; }
-.parada span { flex: 1; }
-.parada .ic { color: var(--texto-2); }
+.parada__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.parada__texto strong { font-weight: 600; }
+.parada__proximo { font-size: 0.88rem; color: var(--texto-2); }
+.parada__proximo.llega { color: #15803d; font-weight: 600; }
+.parada__eta { font-weight: 700; color: var(--verde); white-space: nowrap; }
 
 /* Llegadas */
 .titulo-llegadas { display: flex; align-items: center; gap: 12px; }

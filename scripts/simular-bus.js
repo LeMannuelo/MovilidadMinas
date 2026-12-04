@@ -41,7 +41,8 @@ Cómo simular
                          hay detención): cierre-vial, accidente, bus-varado u otra.
   --retraso <valor>      Retraso estimado de la novedad: menos-5, 5-15 o mas-15.
   --vueltas <n>          Número de vueltas (1); 0 = sin fin, hasta Ctrl+C.
-  --sin-conteos          No simular subidas ni bajadas (para usar los botones del celular).
+  --sin-conteos          No simular subidas ni bajadas: se une al recorrido que el celular ya
+                         inició con el mismo --bus (GPS de respaldo, conteos desde el celular).
   --servidor <url>       Servidor (http://localhost:3000).
   -h, --ayuda            Esta ayuda.
 `;
@@ -227,7 +228,9 @@ function simularConteos(sim, indice, total) {
 }
 
 async function vuelta(sim, opciones, numeroVuelta) {
-  const r = await pedir(sim, 'iniciar-recorrido', { busId: sim.busId, rutaId: sim.ruta.id });
+  // Con --sin-conteos se une al recorrido que ya abrió el celular con ese bus (GPS de respaldo) en vez de
+  // reemplazarlo; el servidor rechaza tomar un bus que está en recorrido desde otro dispositivo.
+  const r = await pedir(sim, 'iniciar-recorrido', { busId: sim.busId, rutaId: sim.ruta.id, reanudar: !opciones.conteos });
   if (!r?.ok) throw new Error(`No se pudo iniciar el recorrido: ${r?.error ?? 'sin respuesta del servidor'}`);
   sim.enCurso = true;
   sim.ocupacion = 0;

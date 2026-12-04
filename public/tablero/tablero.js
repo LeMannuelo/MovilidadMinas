@@ -4,7 +4,7 @@ import {
   ESTILO_NOVEDAD, cargarDatos, chipEstado, crearReloj, formatearDistancia, formatearDuracion, formatearEta, guardarLocal,
   h, haceCuanto, hora, icono, leerLocal, mostrarToast, pintarIconos,
 } from '/comun/util.js';
-import { crearCapaBuses, crearMapa, encuadrar } from '/comun/mapa.js';
+import { crearCapaBuses, crearCapaParaderos, crearMapa, encuadrar } from '/comun/mapa.js';
 
 const $ = (id) => document.getElementById(id);
 const socket = window.io();
@@ -15,6 +15,7 @@ let buses = [];
 let novedades = [];
 let mapa = null;
 let capaBuses = null;
+let capaParaderos = null;
 let enfoque = leerLocal('tablero.enfoque');
 
 socket.on('connect', () => {
@@ -61,6 +62,16 @@ async function iniciar() {
     $('mapa').replaceChildren(h('p', { class: 'vacio' }, `No se pudo cargar el mapa: ${error.message}`));
   }
   if (mapa) {
+    // Todos los paraderos de todas las rutas (cada uno una vez, aunque lo compartan varias rutas).
+    const enRutasReales = new Set([...datos.rutas.values()].filter((r) => r.grupo !== 'Demostración').flatMap((r) => r.paraderos));
+    capaParaderos = crearCapaParaderos(mapa, Object.values(datos.paraderos), {
+      numerar: false,
+      claseDe: (p) => (enRutasReales.has(p.id) ? '' : 'mk-parada--demo'),
+      alHacerClic: (id) => mapa.easeTo({ center: [datos.paraderos[id].lng, datos.paraderos[id].lat], zoom: Math.max(mapa.getZoom(), 16) }),
+    });
+    const etiquetasSegunZoom = () => $('mapa').classList.toggle('etiquetas-demo-ocultas', mapa.getZoom() < 15);
+    mapa.on('zoom', etiquetasSegunZoom);
+    etiquetasSegunZoom();
     capaBuses = crearCapaBuses(mapa, {
       etiquetaDe: (bus) => `${bus.nombre} · ${numeroRuta(datos.rutas.get(bus.rutaId))}`,
       alHacerClic: (busId) => irABus(busId),
@@ -82,6 +93,9 @@ function enfocar(rutaId) {
   for (const b of $('enfoque').children) b.classList.toggle('activo', b.dataset.ruta === (rutaId ?? ''));
   if (!mapa) return;
   const rutas = rutaId ? [datos.rutas.get(rutaId)] : [...datos.rutas.values()].filter((r) => r.grupo !== 'Demostración');
+  // Con una ruta enfocada, los paraderos de las demás se atenúan.
+  const deLaRuta = new Set(rutaId ? datos.rutas.get(rutaId).paraderos : Object.keys(datos.paraderos));
+  capaParaderos?.marcar(Object.fromEntries(Object.keys(datos.paraderos).filter((id) => !deLaRuta.has(id)).map((id) => [id, 'atenuado'])));
   encuadrar(mapa, rutas.flatMap((r) => r.paraderos.map((id) => datos.paraderos[id])), { padding: 80, maxZoom: 17, animar: true });
 }
 

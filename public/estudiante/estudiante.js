@@ -1,11 +1,11 @@
-// Vista del estudiante: Rutas → Llegadas en el paradero (ubicación, tiempo de llegada y sillas),
-// Novedades reportadas por los conductores y Horarios programados.
-// En Llegadas se suscribe solo a la sala de su ruta: no recibe el resto de la flota (sección 13.6).
+// Vista del estudiante: Rutas → una ruta (todos sus paraderos y los buses que circulan, con tiempo de
+// llegada y sillas libres), Novedades reportadas por los conductores y Horarios programados.
+// Al abrir una ruta se suscribe solo a su sala: no recibe el resto de la flota (sección 13.6).
 import {
   ESTILO_NOVEDAD, cargarDatos, crearReloj, formatearDistancia, formatearEta, guardarLocal, h, haceCuanto, hora, icono,
   iniciales, leerLocal, mostrarToast, pintarIconos,
 } from '/comun/util.js';
-import { crearCapaBuses, crearMapa, encuadrar, marcadorParadero } from '/comun/mapa.js';
+import { crearCapaBuses, crearCapaParaderos, crearMapa, encuadrar } from '/comun/mapa.js';
 
 const $ = (id) => document.getElementById(id);
 const socket = window.io();
@@ -14,8 +14,7 @@ const RECIENTE_MS = 30 * 60 * 1000; // una novedad es "de ahora" durante 30 min
 
 let datos = null;
 let usuario = leerLocal('estudiante.usuario');
-let seleccion = null; // { rutaId, paraderoId } mientras se ven las llegadas
-let rutaAbierta = null; // ruta desplegada en la lista
+let rutaId = null; // ruta abierta
 let filtroRutas = 'Todas';
 let filtroNovedades = 'Todas';
 let buses = [];
@@ -24,20 +23,19 @@ let novedades = [];
 let vistasNovedades = 0; // cuántas novedades había la última vez que se abrió la pestaña
 let mapa = null;
 let capaBuses = null;
-let marcadorDelParadero = null;
-let encuadrado = false;
+const capasParaderos = new Map(); // rutaId → capa de paraderos (se crea una vez por ruta)
 
 socket.on('connect', () => {
   pintarVivo();
-  if (seleccion) suscribir(); // las salas no sobreviven a una reconexión: hay que volver a entrar
+  if (rutaId) suscribir(); // las salas no sobreviven a una reconexión: hay que volver a entrar
 });
 socket.on('disconnect', pintarVivo);
 socket.on('flota', (mensaje) => {
-  if (!seleccion || mensaje.rutaId !== seleccion.rutaId) return;
+  if (!rutaId || mensaje.rutaId !== rutaId) return;
   reloj.sincronizar(mensaje.t);
   tFlota = mensaje.t;
   buses = mensaje.buses;
-  pintarLlegadas();
+  pintarRuta();
 });
 socket.on('novedades', (lista) => {
   novedades = lista;
@@ -54,9 +52,11 @@ socket.on('novedad', (novedad) => {
   navigator.vibrate?.([200, 100, 200]);
 });
 
-const suscribir = () => socket.emit('suscribir-ruta', { rutaId: seleccion.rutaId });
+const suscribir = () => socket.emit('suscribir-ruta', { rutaId });
 const numeroRuta = (ruta) => (ruta?.numero === 'D' ? 'Demo' : `Ruta ${ruta?.numero}`);
 const nombreParadero = (id) => datos.paraderos[id]?.nombre ?? id;
+const paraderosDe = (id) => datos.rutas.get(id).paraderos.map((p) => ({ id: p, ...datos.paraderos[p] }));
+const activo = (bus) => bus.estado !== 'sin-senal' && bus.estado !== 'esperando-gps';
 
 // ---------------------------------------------------------------- Inicio y sesión
 
@@ -82,13 +82,12 @@ async function iniciar() {
   pintarNovedades();
   pintarHorarios();
 
-  // Un enlace (o un QR pegado en el paradero) puede traer la selección: ?ruta=…&paradero=…
-  const parametros = new URLSearchParams(location.search);
-  const enlace = parametros.has('ruta') ? { rutaId: parametros.get('ruta'), paraderoId: parametros.get('paradero') } : null;
-  const previa = enlace ?? leerLocal('estudiante.seleccion');
+  // Un enlace (o un QR pegado en el paradero) puede abrir una ruta: ?ruta=…
+  const enlace = new URLSearchParams(location.search).get('ruta');
+  const previa = enlace ?? leerLocal('estudiante.ruta');
   if (usuario) entrarApp();
   else mostrarLogin();
-  if (usuario && previa && datos.rutas.get(previa.rutaId)?.paraderos.includes(previa.paraderoId)) verLlegadas(previa);
+  if (usuario && datos.rutas.has(previa)) verRuta(previa);
 }
 
 function mostrarLogin() {
@@ -125,8 +124,8 @@ function abrirPestana(id) {
     vistasNovedades = novedades.length;
     pintarBadge();
   }
-  if (id === 't-horarios' && seleccion && datos.horarios.rutas[seleccion.rutaId]) {
-    $('sel-horario').value = seleccion.rutaId;
+  if (id === 't-horarios' && rutaId && datos.horarios.rutas[rutaId]) {
+    $('sel-horario').value = rutaId;
     pintarHorarios();
   }
   if (id === 't-rutas') mapa?.resize();
@@ -139,71 +138,59 @@ for (const b of document.querySelectorAll('.pestana-boton')) b.addEventListener(
 function pintarRutas() {
   for (const b of document.querySelectorAll('#filtros-rutas .filtro')) b.classList.toggle('activo', b.dataset.filtro === filtroRutas);
   const rutas = [...datos.rutas.values()].filter((r) => filtroRutas === 'Todas' || r.grupo === filtroRutas);
-  $('lista-rutas').replaceChildren(...rutas.map((ruta) => {
-    const abierta = ruta.id === rutaAbierta;
-    return h('article', { class: `ruta ${abierta ? 'abierta' : ''}` },
-      h('button', {
-        type: 'button',
-        class: `opcion ${abierta ? 'elegida' : ''}`,
-        onclick: () => { rutaAbierta = abierta ? null : ruta.id; pintarRutas(); },
-      },
-      h('span', { class: 'opcion__numero' }, ruta.numero),
-      h('span', { class: 'opcion__texto' }, h('strong', {}, ruta.nombre), h('span', {}, ruta.descripcion)),
-      icono(abierta ? 'chevron-down' : 'chevron-right')),
-      abierta ? h('div', { class: 'paradas' },
-        h('p', { class: 'paradas__titulo' }, '¿En qué paradero esperas?'),
-        ...ruta.paraderos.map((id) => h('button', {
-          type: 'button', class: 'parada', onclick: () => verLlegadas({ rutaId: ruta.id, paraderoId: id }),
-        }, h('span', {}, nombreParadero(id)), icono('chevron-right')))) : null);
-  }));
+  $('lista-rutas').replaceChildren(...rutas.map((ruta) => h('button', {
+    type: 'button', class: 'opcion', onclick: () => verRuta(ruta.id),
+  },
+  h('span', { class: 'opcion__numero' }, ruta.numero),
+  h('span', { class: 'opcion__texto' }, h('strong', {}, ruta.nombre), h('span', {}, ruta.descripcion)),
+  icono('chevron-right'))));
 }
 
-// ---------------------------------------------------------------- Llegadas
+// ---------------------------------------------------------------- Una ruta: paraderos y buses
 
-async function verLlegadas(nueva) {
-  seleccion = nueva;
-  guardarLocal('estudiante.seleccion', seleccion);
+async function verRuta(id) {
+  rutaId = id;
+  guardarLocal('estudiante.ruta', rutaId);
   buses = [];
   tFlota = null;
-  encuadrado = false;
   abrirPestana('t-rutas');
   $('v-rutas').hidden = true;
-  $('v-llegadas').hidden = false;
-  const ruta = datos.rutas.get(seleccion.rutaId);
-  $('l-ruta').textContent = `Ruta ${ruta.nombre}`;
-  $('l-paradero').textContent = `Paradero ${nombreParadero(seleccion.paraderoId)} · ${numeroRuta(ruta)}`;
+  $('v-ruta').hidden = false;
+  const ruta = datos.rutas.get(rutaId);
+  $('l-ruta').textContent = `${numeroRuta(ruta)} · ${ruta.nombre}`;
+  $('l-descripcion').textContent = ruta.descripcion;
   if (socket.connected) suscribir();
-  pintarLlegadas();
+  pintarRuta();
   await prepararMapa();
-  pintarLlegadas();
+  pintarRuta();
 }
 
 async function prepararMapa() {
-  const paradero = datos.paraderos[seleccion.paraderoId];
   if (!mapa) {
     try {
-      mapa = await crearMapa($('mapa'), { centro: [paradero.lng, paradero.lat], zoom: 15 });
+      mapa = await crearMapa($('mapa'));
     } catch (error) {
       $('mapa').replaceChildren(h('p', { class: 'vacio' }, `No se pudo cargar el mapa: ${error.message}`));
       return;
     }
     capaBuses = crearCapaBuses(mapa, {
-      etiquetaDe: (bus) => {
-        const eta = bus.etas[seleccion.paraderoId];
-        if (bus.estado === 'detenido') return `${bus.nombre} · detenido`;
-        if (eta?.estado === 'proximo' && eta.etaS != null) return `${bus.nombre} · ${formatearEta(eta.etaS)}`;
-        return bus.nombre;
-      },
-      alHacerClic: (busId) => {
-        const bus = buses.find((b) => b.busId === busId);
-        if (bus) mapa.easeTo({ center: [bus.lng, bus.lat], zoom: Math.max(mapa.getZoom(), 16) });
-      },
+      etiquetaDe: (bus) => (bus.estado === 'detenido' ? `${bus.nombre} · detenido` : bus.nombre),
+      alHacerClic: (busId) => irA(buses.find((b) => b.busId === busId)),
     });
   }
   mapa.resize();
-  marcadorDelParadero?.remove();
-  marcadorDelParadero = marcadorParadero(mapa, paradero);
-  mapa.jumpTo({ center: [paradero.lng, paradero.lat], zoom: 15 });
+  // Solo se ven los paraderos de la ruta abierta (las capas de otras rutas se ocultan).
+  for (const [id, capa] of capasParaderos) capa.mostrar(id === rutaId);
+  if (!capasParaderos.has(rutaId)) {
+    const capa = crearCapaParaderos(mapa, paraderosDe(rutaId), { alHacerClic: (p) => irA(datos.paraderos[p]) });
+    capasParaderos.set(rutaId, capa);
+  }
+  // Margen superior extra: arriba está la píldora "En vivo".
+  encuadrar(mapa, paraderosDe(rutaId), { padding: { top: 80, bottom: 40, left: 50, right: 60 }, maxZoom: 16 });
+}
+
+function irA(punto) {
+  if (punto?.lat != null) mapa?.easeTo({ center: [punto.lng, punto.lat], zoom: Math.max(mapa.getZoom(), 16) });
 }
 
 function pintarVivo() {
@@ -217,54 +204,58 @@ function pintarVivo() {
   pildora.textContent = tFlota ? `En vivo · actualizado ${haceCuanto(tFlota, reloj.ahora()).toLowerCase()}` : 'En vivo';
 }
 
-/** Orden: el que está en el paradero, luego por tiempo de llegada; los que ya pasaron al final. */
-function prioridad({ bus, eta }) {
-  if (bus.estado === 'sin-senal' || bus.estado === 'esperando-gps') return 4e6;
-  if (!eta) return 3e6;
-  if (eta.estado === 'aqui') return 0;
-  if (eta.estado === 'pasado') return 2e6;
-  return eta.etaS ?? 1e6 + eta.distanciaM;
-}
-
-function tarjetaLlegada({ bus, eta }) {
-  let etiqueta = 'Llega en';
+/** Tarjeta de un bus: hacia qué paradero va, en cuánto llega y cuántas sillas tiene libres. */
+function tarjetaBus(bus) {
+  let etiqueta = 'Estado';
   let principal = 'Calculando…';
   let mediano = true;
   let detalle = '';
-  if (bus.estado === 'esperando-gps') { etiqueta = 'Estado'; principal = 'Iniciando'; }
-  else if (bus.estado === 'sin-senal') { etiqueta = 'Estado'; principal = 'Sin señal'; }
-  else if (eta?.estado === 'aqui') { etiqueta = 'Estado'; principal = 'En el paradero'; }
-  else if (eta?.estado === 'pasado') { etiqueta = 'Estado'; principal = 'Ya pasó'; }
-  else if (eta) {
-    detalle = `a ${formatearDistancia(eta.distanciaM)}`;
-    if (bus.estado === 'detenido') { etiqueta = 'Estado'; principal = 'Detenido'; }
-    else if (eta.etaS != null) {
+  const eta = bus.siguiente ? bus.etas[bus.siguiente] : null;
+  if (bus.estado === 'esperando-gps') principal = 'Iniciando';
+  else if (bus.estado === 'sin-senal') principal = 'Sin señal';
+  else if (bus.actual) { etiqueta = 'En el paradero'; principal = nombreParadero(bus.actual); }
+  else if (!bus.siguiente) principal = 'Fin de la ruta';
+  else {
+    etiqueta = `Hacia ${nombreParadero(bus.siguiente)}`;
+    detalle = eta?.distanciaM != null ? `a ${formatearDistancia(eta.distanciaM)}` : '';
+    if (bus.estado === 'detenido') principal = 'Detenido';
+    else if (eta?.etaS != null) {
       principal = formatearEta(eta.etaS);
       mediano = principal === 'Llegando';
       detalle = `${hora(reloj.ahora() + eta.etaS * 1000)} · ${detalle}`;
-    } else if (bus.actual) { etiqueta = 'Estado'; principal = `En ${nombreParadero(bus.actual)}`; }
+    }
   }
   const lleno = bus.disponibles === 0;
   const chip = bus.estado === 'detenido'
     ? h('span', { class: 'chip chip--detenido' }, 'Detenido')
     : h('span', { class: `chip ${lleno ? 'chip--rojo' : 'chip--disponible'}` }, lleno ? 'Lleno' : 'Disponible');
-  return h('article', {
-    class: `llegada ${eta?.estado === 'pasado' ? 'pasado' : ''} ${bus.estado}`,
-    onclick: () => bus.lat !== null && mapa?.easeTo({ center: [bus.lng, bus.lat], zoom: 16 }),
-  },
-  h('div', { class: 'llegada__fila' },
-    h('div', {}, h('span', { class: 'tenue' }, etiqueta), h('strong', { class: `llegada__eta ${mediano ? 'mediano' : ''}` }, principal)),
-    h('div', { class: 'llegada__derecha' },
-      h('span', { class: 'pastilla' }, `${bus.nombre} · ${bus.sillas} sillas`),
-      detalle ? h('span', { class: 'tenue' }, detalle) : null)),
-  h('div', { class: 'llegada__fila' },
-    h('span', { class: `llegada__sillas ${lleno ? 'lleno' : ''}` }, icono('armchair'), `${bus.disponibles} de ${bus.sillas} sillas libres`),
-    chip),
-  h('div', { class: 'progreso' }, h('div', { style: `width:${Math.round((100 * bus.disponibles) / bus.sillas)}%` })));
+  return h('article', { class: `llegada ${bus.estado}`, onclick: () => irA(bus) },
+    h('div', { class: 'llegada__fila' },
+      h('div', {}, h('span', { class: 'tenue' }, etiqueta), h('strong', { class: `llegada__eta ${mediano ? 'mediano' : ''}` }, principal)),
+      h('div', { class: 'llegada__derecha' },
+        h('span', { class: 'pastilla' }, `${bus.nombre} · ${bus.sillas} sillas`),
+        detalle ? h('span', { class: 'tenue' }, detalle) : null)),
+    h('div', { class: 'llegada__fila' },
+      h('span', { class: `llegada__sillas ${lleno ? 'lleno' : ''}` }, icono('armchair'), `${bus.disponibles} de ${bus.sillas} sillas libres`),
+      chip),
+    h('div', { class: 'progreso' }, h('div', { style: `width:${Math.round((100 * bus.disponibles) / bus.sillas)}%` })));
 }
 
-function pintarLlegadas() {
-  if (!seleccion) return;
+/** El próximo bus que llega a un paradero: el que está en él, o el de menor tiempo de llegada. */
+function proximoA(paraderoId) {
+  const enParadero = buses.find((b) => activo(b) && b.etas[paraderoId]?.estado === 'aqui');
+  if (enParadero) return { bus: enParadero, texto: `${enParadero.nombre} está en el paradero`, eta: null };
+  const enCamino = buses
+    .filter((b) => activo(b) && b.etas[paraderoId]?.estado === 'proximo')
+    .map((b) => ({ bus: b, etaS: b.estado === 'detenido' ? null : b.etas[paraderoId].etaS }))
+    .sort((a, b) => (a.etaS ?? Infinity) - (b.etaS ?? Infinity));
+  if (enCamino.length === 0) return null;
+  const { bus, etaS } = enCamino[0];
+  return { bus, texto: `${bus.nombre} · ${bus.disponibles} sillas libres`, eta: etaS != null ? formatearEta(etaS) : (bus.estado === 'detenido' ? 'Detenido' : 'En camino') };
+}
+
+function pintarRuta() {
+  if (!rutaId) return;
   pintarVivo();
   $('l-novedades').replaceChildren(...buses.filter((b) => b.novedad).map((b) => {
     const tono = ESTILO_NOVEDAD[b.novedad.tipo]?.tono === 'rojo' ? 'rojo' : 'ambar';
@@ -273,26 +264,27 @@ function pintarLlegadas() {
       h('span', {}, `Novedad del ${b.nombre}: ${datos.tiposNovedad[b.novedad.tipo]}${retraso} (${hora(b.novedad.t)}).`));
   }));
 
-  if (capaBuses) {
-    capaBuses.actualizar(buses);
-    if (!encuadrado && buses.some((b) => b.lat !== null)) {
-      encuadrar(mapa, [datos.paraderos[seleccion.paraderoId], ...capaBuses.puntos()], { padding: 70, maxZoom: 16 });
-      encuadrado = true;
-    }
-  }
+  capaBuses?.actualizar(buses);
 
-  if (buses.length === 0) {
-    $('l-buses').replaceChildren(h('p', { class: 'vacio' }, 'No hay buses en servicio en esta ruta en este momento.'));
-    return;
-  }
-  const filas = buses.map((bus) => ({ bus, eta: bus.etas[seleccion.paraderoId] })).sort((a, b) => prioridad(a) - prioridad(b));
-  $('l-buses').replaceChildren(...filas.map(tarjetaLlegada));
+  $('l-buses').replaceChildren(...(buses.length === 0
+    ? [h('p', { class: 'vacio' }, 'No hay buses circulando en esta ruta en este momento.')]
+    : buses.map(tarjetaBus)));
+
+  $('l-paraderos').replaceChildren(...paraderosDe(rutaId).map((p, i) => {
+    const proximo = proximoA(p.id);
+    return h('button', { type: 'button', class: 'parada', onclick: () => irA(p) },
+      h('span', { class: 'parada__numero' }, String(i + 1)),
+      h('span', { class: 'parada__texto' },
+        h('strong', {}, p.nombre),
+        h('span', { class: `parada__proximo ${proximo ? 'llega' : ''}` }, proximo ? proximo.texto : 'Ningún bus en camino')),
+      proximo?.eta ? h('span', { class: 'parada__eta' }, proximo.eta) : null);
+  }));
 }
 
 $('btn-atras').addEventListener('click', () => {
-  seleccion = null;
-  guardarLocal('estudiante.seleccion', null);
-  $('v-llegadas').hidden = true;
+  rutaId = null;
+  guardarLocal('estudiante.ruta', null);
+  $('v-ruta').hidden = true;
   $('v-rutas').hidden = false;
 });
 
@@ -349,8 +341,8 @@ const hora12 = (hhmm) => {
 };
 
 function pintarHorarios() {
-  const rutaId = $('sel-horario').value;
-  const salidas = datos.horarios.rutas[rutaId] ?? [];
+  const idRuta = $('sel-horario').value;
+  const salidas = datos.horarios.rutas[idRuta] ?? [];
   const franjas = datos.horarios.franjas;
   $('num-franjas').textContent = `${franjas.length} franjas horarias`;
   const ahoraMin = new Date().getHours() * 60 + new Date().getMinutes();

@@ -7,8 +7,8 @@ mockups de `..\Documentos\Mockup *.pdf`.
 
 | Vista | Para qué | Dónde se abre |
 |---|---|---|
-| `/conductor/` | Envía el GPS cada 10 s, cuenta subidas/bajadas y reporta novedades | Celular del conductor |
-| `/estudiante/` | Rutas y llegadas (mapa, tiempo, sillas libres), novedades y horarios | Cualquier celular |
+| `/conductor/` | Envía el GPS cada 10 s, cuenta subidas/bajadas, reporta novedades; mapa con los paraderos | Celular del conductor |
+| `/estudiante/` | Por ruta: paraderos y buses en el mapa, tiempos y sillas libres; novedades y horarios | Cualquier celular |
 | `/tablero/` | Buses en vivo, novedades, estado de la flota y QR para conectar celulares | Portátil (proyectado) |
 
 El inicio de sesión de las dos apps es simulado: pide el usuario pero no verifica la cuenta (la
@@ -43,9 +43,11 @@ http2`) porque QUIC (UDP) suele estar bloqueado en redes institucionales.
 1. Abra en el portátil `https://….trycloudflare.com/tablero/` y pulse **Conectar celulares**: los QR
    apuntan a esa misma URL. Así los celulares tienen HTTPS, que el navegador exige para dar el GPS.
 2. El conductor escanea su QR, ingresa, elige bus y ruta, y pulsa **Iniciar recorrido**. Debe dejar la
-   vista abierta, al frente y con la pantalla encendida (la vista pide que no se apague).
-3. Los estudiantes escanean el suyo, eligen ruta y paradero. Un enlace también puede traerlo elegido:
-   `/estudiante/?ruta=demo-robledo&paradero=minas-m5`.
+   vista abierta, al frente y con la pantalla encendida (la vista pide que no se apague). Pueden
+   circular varios conductores a la vez, cada uno con un bus distinto (incluso en la misma ruta): la
+   lista marca los buses que ya están en recorrido y el servidor no deja tomar uno en uso.
+3. Los estudiantes escanean el suyo y eligen una ruta: ven todos sus paraderos y los buses que circulan,
+   con el próximo bus de cada paradero. Un enlace también puede abrir una ruta: `/estudiante/?ruta=demo-robledo`.
 4. Para "agregar a la pantalla de inicio", hágalo después de iniciar el túnel: la URL cambia cada vez.
 
 **Plan B, sin túnel:** portátil y celulares en el punto de acceso de un celular. Elija en el QR la IP
@@ -53,7 +55,9 @@ de la red local, abra el puerto 3000 en el Firewall de Windows y, en el Chrome d
 `chrome://flags/#unsafely-treat-insecure-origin-as-secure` con esa dirección.
 
 El mapa es vectorial (MapLibre GL con teselas libres de OpenFreeMap): necesita internet, igual que el
-túnel. No dibuja rutas; solo los buses y el paradero elegido.
+túnel. No dibuja el trazado de las rutas: muestra los paraderos numerados y los buses. En la vista del
+conductor el mapa lo sigue mientras camina, resalta el paradero siguiente y atenúa los que ya pasó; si lo
+arrastra, el botón **Centrar** vuelve a seguirlo.
 
 ## Estados y novedades
 

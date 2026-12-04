@@ -167,6 +167,25 @@ select.entrada { width: 100%; font-size: 1.05rem; appearance: auto; }
 .mk-paradero__punto { width: 18px; height: 18px; border-radius: 50%; background: var(--oscuro); border: 3px solid #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.35); }
 .mk-paradero .mk-etiqueta { background: var(--oscuro); color: #fff; }
 .mk-paradero--chico .mk-paradero__punto { width: 12px; height: 12px; border-width: 2px; background: var(--verde); }
+/* Paraderos de una ruta, numerados; el siguiente se resalta en oscuro y los pasados se atenúan */
+.mk-parada { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.mk-parada__punto {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: #fff;
+  font: 700 12px/1 "Poppins", sans-serif; border: 3px solid #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.35);
+}
+.mk-parada .mk-etiqueta { font-size: 11px; padding: 2px 8px; }
+.mk-parada.siguiente { z-index: 2; }
+.mk-parada.siguiente .mk-parada__punto { background: var(--oscuro); width: 30px; height: 30px; font-size: 14px; }
+.mk-parada.siguiente .mk-etiqueta { background: var(--oscuro); color: #fff; font-size: 12px; }
+.mk-parada.aqui .mk-parada__punto { background: var(--verde-oscuro); width: 30px; height: 30px; box-shadow: 0 0 0 6px rgb(77 124 42 / 0.3); }
+/* La opacidad va en los hijos: MapLibre fija `opacity: 1` en línea sobre el elemento del marcador. */
+.mk-parada.pasado > * { opacity: 0.45; }
+.mk-parada--simple .mk-parada__punto { width: 16px; height: 16px; border-width: 3px; }
+.mk-parada.atenuado > * { opacity: 0.3; }
+/* Tablero: con poco zoom se ocultan las etiquetas de los paraderos de la demo, que están muy juntos */
+.etiquetas-demo-ocultas .mk-parada--demo .mk-etiqueta { display: none; }
+.mk-parada.pasado .mk-parada__punto { background: var(--gris); }
+.mk-bus.propio .mk-bus__circulo { box-shadow: 0 0 0 6px rgb(77 124 42 / 0.25), 0 2px 8px rgb(0 0 0 / 0.3); }
 .maplibregl-map { font-family: "Poppins", sans-serif; }
 .pildora-mapa {
   position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;

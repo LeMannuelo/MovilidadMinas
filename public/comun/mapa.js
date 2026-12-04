@@ -74,10 +74,42 @@ export function marcadorParadero(mapa, paradero, { etiqueta = true, chico = fals
 }
 
 /**
+ * Todos los paraderos de una ruta, numerados en su orden y con su nombre. `marcar()` resalta el
+ * siguiente (pin oscuro, como en el mockup), el actual y atenúa los que ya pasaron.
+ */
+export function crearCapaParaderos(mapa, paraderos, { alHacerClic = null, numerar = true, claseDe = null } = {}) {
+  const elementos = new Map(); // id → elemento
+  paraderos.forEach((p, i) => {
+    const elemento = h('div', { class: `mk-parada ${numerar ? '' : 'mk-parada--simple'} ${claseDe?.(p) ?? ''}`, title: p.nombre },
+      h('span', { class: 'mk-etiqueta' }, p.nombre),
+      h('span', { class: 'mk-parada__punto' }, numerar ? String(i + 1) : ''));
+    if (alHacerClic) elemento.addEventListener('click', () => alHacerClic(p.id));
+    new Marker({ element: elemento, anchor: 'bottom', offset: [0, 12] }).setLngLat([p.lng, p.lat]).addTo(mapa);
+    elementos.set(p.id, elemento);
+  });
+  return {
+    /** estados: { [paraderoId]: 'siguiente' | 'aqui' | 'pasado' | 'atenuado' }; los que falten quedan normales. */
+    marcar(estados = {}) {
+      // classList, no className: MapLibre pone sus propias clases (maplibregl-marker) en el elemento.
+      for (const [id, elemento] of elementos) {
+        elemento.classList.remove('siguiente', 'aqui', 'pasado', 'atenuado');
+        if (estados[id]) elemento.classList.add(estados[id]);
+      }
+    },
+    /** Muestra u oculta todos los paraderos de la capa (al cambiar de ruta). */
+    mostrar(visible) {
+      for (const elemento of elementos.values()) elemento.style.display = visible ? '' : 'none';
+    },
+  };
+}
+
+/**
  * Un marcador por bus: círculo verde (en ruta), amarillo (detenido) o gris (sin señal), con una
  * etiqueta opcional encima ("Bus 04 · 3 min").
  */
-export function crearCapaBuses(mapa, { etiquetaDe = null, alHacerClic = null } = {}) {
+const ESTADOS_BUS = ['en-ruta', 'detenido', 'sin-senal', 'esperando-gps'];
+
+export function crearCapaBuses(mapa, { etiquetaDe = null, alHacerClic = null, clase = '' } = {}) {
   const marcadores = new Map(); // busId → { marcador, elemento, etiqueta }
   return {
     actualizar(buses) {
@@ -88,7 +120,7 @@ export function crearCapaBuses(mapa, { etiquetaDe = null, alHacerClic = null } =
         let entrada = marcadores.get(bus.busId);
         if (!entrada) {
           const etiqueta = h('span', { class: 'mk-etiqueta' });
-          const elemento = h('div', { class: 'mk-bus' }, etiqueta, h('span', { class: 'mk-bus__circulo' }, icono('bus-front')));
+          const elemento = h('div', { class: `mk-bus ${clase}` }, etiqueta, h('span', { class: 'mk-bus__circulo' }, icono('bus-front')));
           if (alHacerClic) elemento.addEventListener('click', () => alHacerClic(bus.busId));
           const marcador = new Marker({ element: elemento, anchor: 'bottom', offset: [0, 19] }).setLngLat([bus.lng, bus.lat]).addTo(mapa);
           entrada = { marcador, elemento, etiqueta };
@@ -96,7 +128,8 @@ export function crearCapaBuses(mapa, { etiquetaDe = null, alHacerClic = null } =
         } else {
           entrada.marcador.setLngLat([bus.lng, bus.lat]);
         }
-        entrada.elemento.className = `mk-bus ${bus.estado}`;
+        entrada.elemento.classList.remove(...ESTADOS_BUS);
+        entrada.elemento.classList.add(bus.estado);
         const texto = etiquetaDe ? etiquetaDe(bus) : null;
         entrada.etiqueta.hidden = !texto;
         entrada.etiqueta.textContent = texto ?? '';

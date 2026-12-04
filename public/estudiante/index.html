@@ -48,7 +48,7 @@
       <button id="avatar" class="avatar" type="button" title="Cerrar sesión">--</button>
     </header>
 
-    <!-- Pestaña Rutas: elegir ruta y paradero -->
+    <!-- Pestaña Rutas: elegir ruta -->
     <section id="t-rutas" class="pestana">
       <div id="v-rutas" class="contenido-app">
         <div>
@@ -59,13 +59,13 @@
         <div id="lista-rutas" class="lista-rutas"></div>
       </div>
 
-      <!-- Llegadas en el paradero -->
-      <div id="v-llegadas" class="contenido-app" hidden>
+      <!-- Una ruta: sus paraderos y los buses que circulan por ella -->
+      <div id="v-ruta" class="contenido-app" hidden>
         <div class="titulo-llegadas">
           <button id="btn-atras" class="redondo" type="button" aria-label="Volver a las rutas"><i data-ic="arrow-left"></i></button>
           <div>
             <h1 id="l-ruta">—</h1>
-            <p class="subtitulo" id="l-paradero">—</p>
+            <p class="subtitulo" id="l-descripcion">—</p>
           </div>
         </div>
         <div class="mapa-envoltura">
@@ -73,8 +73,10 @@
           <span id="l-vivo" class="pildora-mapa">En vivo</span>
         </div>
         <div id="l-novedades"></div>
-        <div class="fila-titulo"><h2>Próximos buses</h2><span class="tenue">Tiempo real · GPS</span></div>
+        <div class="fila-titulo"><h2>Buses en la ruta</h2><span class="tenue">Tiempo real · GPS</span></div>
         <div id="l-buses" class="lista-llegadas"></div>
+        <div class="fila-titulo"><h2>Paraderos</h2><span class="tenue">Próximo bus en cada uno</span></div>
+        <div id="l-paraderos" class="paradas"></div>
       </div>
     </section>
 

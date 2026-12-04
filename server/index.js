@@ -55,6 +55,11 @@ app.get('/api/config', (_req, res) => {
 
 app.get('/api/datos', (_req, res) => res.json(datosPublicos(datos)));
 
+// Buses con recorrido abierto: la vista del conductor los marca como ocupados al elegir bus.
+app.get('/api/en-servicio', (_req, res) => {
+  res.json(flota.resumenes(ahora()).map((b) => ({ busId: b.busId, rutaId: b.rutaId, conectado: b.conectado })));
+});
+
 // QR en SVG para el tablero: la URL del túnel cambia en cada ejecución.
 app.get('/api/qr.svg', async (req, res) => {
   const texto = String(req.query.texto ?? '');
@@ -178,6 +183,12 @@ io.on('connection', (socket) => {
   // ---- Conductor
   manejar('iniciar-recorrido', async (d, responder) => {
     if (!esId(d.busId) || !datos.rutas.has(d.rutaId)) return responder({ ok: false, error: 'Bus o ruta inválidos' });
+    // Varios conductores a la vez: cada uno con su bus. Si el bus ya está en recorrido desde otro
+    // celular que sigue conectado, no se le quita (al reconectarse, el mismo celular usa `reanudar`).
+    const enUso = flota.obtener(d.busId);
+    if (d.reanudar !== true && enUso && enUso.socketId !== socket.id && io.sockets.sockets.has(enUso.socketId)) {
+      return responder({ ok: false, error: `El ${enUso.nombre} ya está en recorrido desde otro celular. Elige otro bus.` });
+    }
     socket.data.busId = d.busId;
     socket.data.rutaId = d.rutaId;
     const r = flota.iniciarRecorrido({

@@ -9,10 +9,9 @@
     "caribe": { "nombre": "Estación Metro Caribe", "lat": 6.27797, "lng": -75.57027 },
 
     "minas-porteria-80": { "nombre": "Portería Av. 80 (Minas)", "lat": 6.2740646, "lng": -75.5925541 },
-    "minas-m8": { "nombre": "Bloque M8", "lat": 6.2754259, "lng": -75.5927721 },
-    "minas-m5": { "nombre": "Biblioteca (Bloque M5)", "lat": 6.2753006, "lng": -75.5911345 },
-    "minas-cafeteria": { "nombre": "Cafetería (Bloque M9A)", "lat": 6.2743675, "lng": -75.5917418 },
-    "minas-m1": { "nombre": "Portería Bloque M1", "lat": 6.2731536, "lng": -75.5923889 }
+    "minas-m8": { "nombre": "Bloque M8", "lat": 6.27530, "lng": -75.59265 },
+    "minas-m5": { "nombre": "Biblioteca (Bloque M5)", "lat": 6.27522, "lng": -75.59130 },
+    "minas-cafeteria": { "nombre": "Cafetería (Bloque M9A)", "lat": 6.2743675, "lng": -75.5917418 }
   },
   "rutas": [
     {
@@ -48,7 +47,7 @@
     {
       "id": "demo-robledo", "numero": "D", "grupo": "Demostración",
       "nombre": "Demo a pie – Campus Robledo", "descripcion": "Recorrido corto para la presentación",
-      "paraderos": ["minas-porteria-80", "minas-m8", "minas-m5", "minas-cafeteria", "minas-m1"]
+      "paraderos": ["minas-porteria-80", "minas-m8", "minas-m5", "minas-cafeteria"]
     }
   ]
 }
