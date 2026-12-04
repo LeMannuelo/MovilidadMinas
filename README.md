@@ -1,9 +1,7 @@
 # Muévete a Tiempo · prototipo de monitoreo intercampus (UNAL Medellín)
 
 Demostración del flujo central del sistema: el celular del conductor envía su posición, el servidor
-la recibe y la difunde, y estudiantes y Unidad de Transporte la ven al instante. Todo corre en el
-portátil, sin costo. El contexto y las decisiones están en [CLAUDE.md](CLAUDE.md); el diseño sigue los
-mockups de `..\Documentos\Mockup *.pdf`.
+la recibe y la difunde, y estudiantes y Unidad de Transporte la ven al instante.
 
 | Vista | Para qué | Dónde se abre |
 |---|---|---|

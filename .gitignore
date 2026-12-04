@@ -5,3 +5,4 @@ CLAUDE.md
 logs/*
 !logs/.gitkeep
 .env.example
+DETALLES-TECNICOS.md
