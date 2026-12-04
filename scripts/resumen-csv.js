@@ -64,10 +64,12 @@ function criterio(titulo, valores, limiteMs, { minimoPorcentaje = 100, incluyeLi
 const posiciones = filas.filter((f) => f.tipo === 'posicion');
 const conteos = filas.filter((f) => f.tipo === 'conteo');
 const novedades = filas.filter((f) => f.tipo === 'novedad');
-const sinDesfase = [...posiciones, ...conteos, ...novedades].filter((f) => f.desfase_ms === '').length;
+// Un solo "Inconveniente superado" puede cerrar varias novedades del bus (una fila por novedad): se mide una vez.
+const superadas = [...new Map(filas.filter((f) => f.tipo === 'novedad-superada').map((f) => [`${f.bus_id}|${f.t_envio}`, f])).values()];
+const sinDesfase = [...posiciones, ...conteos, ...novedades, ...superadas].filter((f) => f.desfase_ms === '').length;
 
 console.log(`Archivo: ${mostrarRuta(archivo)}${op.bus ? ` · bus ${op.bus}` : ''}${op['ultima-sesion'] ? ' · última sesión' : ''}`);
-console.log(`${plural(filas.length, 'fila', 'filas')}: ${plural(posiciones.length, 'posición', 'posiciones')}, ${plural(conteos.length, 'conteo', 'conteos')}, ${plural(novedades.length, 'novedad', 'novedades')}`);
+console.log(`${plural(filas.length, 'fila', 'filas')}: ${plural(posiciones.length, 'posición', 'posiciones')}, ${plural(conteos.length, 'conteo', 'conteos')}, ${plural(novedades.length, 'novedad', 'novedades')}, ${plural(superadas.length, 'inconveniente superado', 'inconvenientes superados')}`);
 
 criterio(
   'Posición en el tablero (RF-1): envío del celular → servidor, ≤ 15 s',
@@ -88,8 +90,8 @@ criterio(
   { incluyeLimite: false },
 );
 criterio(
-  'Novedad: botón "Enviar reporte" → servidor, < 2 s',
-  novedades.map((f) => numero(f.latencia_ms)).filter((x) => x !== null),
+  'Novedad: "Enviar reporte" o "Inconveniente superado" → servidor, < 2 s',
+  [...novedades, ...superadas].map((f) => numero(f.latencia_ms)).filter((x) => x !== null),
   2000,
   { incluyeLimite: false },
 );

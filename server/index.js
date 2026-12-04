@@ -290,6 +290,36 @@ io.on('connection', (socket) => {
     responder({ ok: true, novedad: r.novedad });
   });
 
+  // "Inconveniente superado": el conductor avisa que la novedad ya se resolvió. Se cierran todas las
+  // novedades activas del bus y se notifica a todos, igual que una novedad.
+  manejar('superar-novedad', (d, responder) => {
+    if (!esId(d.busId) || !numeroOpcional(d.tEnvio)) return responder({ ok: false, error: 'Solicitud inválida' });
+    const t = ahora();
+    const r = flota.superarNovedades(d, { t });
+    if (!r.bus) return responder({ ok: false, error: 'No hay un recorrido abierto para ese bus' });
+    if (r.superadas.length === 0) return responder({ ok: false, error: 'No hay novedades activas para este bus' });
+    const desfase = socket.data.desfase;
+    for (const novedad of r.superadas) {
+      registro.escribir({
+        t_servidor: t,
+        tipo: 'novedad-superada',
+        detalle: novedad.tipo,
+        bus_id: r.bus.busId,
+        ruta_id: r.bus.rutaId,
+        lat: r.bus.posicion?.lat,
+        lng: r.bus.posicion?.lng,
+        ocupacion: r.bus.ocupacion,
+        t_envio: d.tEnvio,
+        desfase_ms: desfase,
+        latencia_ms: d.tEnvio == null ? null : Math.round(t - (d.tEnvio + (desfase ?? 0))),
+      });
+      io.emit('novedad-superada', novedad);
+    }
+    console.log(`✔ ${r.bus.nombre} (${r.bus.rutaId}): inconveniente superado (${r.superadas.map((n) => n.tipo).join(', ')})`);
+    difundir([r.bus.rutaId]);
+    responder({ ok: true, superadas: r.superadas.length });
+  });
+
   manejar('finalizar-recorrido', (d, responder) => {
     const busId = esId(d.busId) ? d.busId : socket.data.busId;
     const r = flota.finalizarRecorrido(busId, ahora());

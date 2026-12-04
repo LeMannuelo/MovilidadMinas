@@ -20,7 +20,9 @@ let filtroNovedades = 'Todas';
 let buses = [];
 let tFlota = null;
 let novedades = [];
-let vistasNovedades = 0; // cuántas novedades había la última vez que se abrió la pestaña
+// Novedades ya vistas en la pestaña, como "id:estado": una novedad superada vuelve a contar como nueva.
+const vistas = new Set();
+const claveNovedad = (n) => `${n.id}:${n.superada ? 'superada' : 'activa'}`;
 let mapa = null;
 let capaBuses = null;
 const capasParaderos = new Map(); // rutaId → capa de paraderos (se crea una vez por ruta)
@@ -39,7 +41,6 @@ socket.on('flota', (mensaje) => {
 });
 socket.on('novedades', (lista) => {
   novedades = lista;
-  vistasNovedades = Math.min(vistasNovedades, novedades.length);
   if (datos) pintarNovedades();
 });
 // Equivale a la notificación push del diseño (Cloud Messaging).
@@ -51,12 +52,22 @@ socket.on('novedad', (novedad) => {
   mostrarToast(`${datos.tiposNovedad[novedad.tipo]} · ${novedad.nombre} · ${numeroRuta(ruta)}`, 'ambar');
   navigator.vibrate?.([200, 100, 200]);
 });
+// El conductor avisa que el inconveniente ya pasó: la novedad queda marcada como superada.
+socket.on('novedad-superada', (novedad) => {
+  const i = novedades.findIndex((n) => n.id === novedad.id);
+  if (i >= 0) novedades[i] = novedad;
+  else novedades.unshift(novedad);
+  if (!datos) return;
+  pintarNovedades();
+  const ruta = datos.rutas.get(novedad.rutaId);
+  mostrarToast(`Inconveniente superado · ${novedad.nombre} · ${numeroRuta(ruta)}`, 'verde');
+  navigator.vibrate?.(150);
+});
 
 const suscribir = () => socket.emit('suscribir-ruta', { rutaId });
 const numeroRuta = (ruta) => (ruta?.numero === 'D' ? 'Demo' : `Ruta ${ruta?.numero}`);
 const nombreParadero = (id) => datos.paraderos[id]?.nombre ?? id;
 const paraderosDe = (id) => datos.rutas.get(id).paraderos.map((p) => ({ id: p, ...datos.paraderos[p] }));
-const activo = (bus) => bus.estado !== 'sin-senal' && bus.estado !== 'esperando-gps';
 
 // ---------------------------------------------------------------- Inicio y sesión
 
@@ -120,10 +131,7 @@ $('avatar').addEventListener('click', () => {
 function abrirPestana(id) {
   for (const p of document.querySelectorAll('.pestana')) p.hidden = p.id !== id;
   for (const b of document.querySelectorAll('.pestana-boton')) b.classList.toggle('activa', b.dataset.pestana === id);
-  if (id === 't-novedades') {
-    vistasNovedades = novedades.length;
-    pintarBadge();
-  }
+  if (id === 't-novedades') marcarVistas();
   if (id === 't-horarios' && rutaId && datos.horarios.rutas[rutaId]) {
     $('sel-horario').value = rutaId;
     pintarHorarios();
@@ -241,19 +249,6 @@ function tarjetaBus(bus) {
     h('div', { class: 'progreso' }, h('div', { style: `width:${Math.round((100 * bus.disponibles) / bus.sillas)}%` })));
 }
 
-/** El próximo bus que llega a un paradero: el que está en él, o el de menor tiempo de llegada. */
-function proximoA(paraderoId) {
-  const enParadero = buses.find((b) => activo(b) && b.etas[paraderoId]?.estado === 'aqui');
-  if (enParadero) return { bus: enParadero, texto: `${enParadero.nombre} está en el paradero`, eta: null };
-  const enCamino = buses
-    .filter((b) => activo(b) && b.etas[paraderoId]?.estado === 'proximo')
-    .map((b) => ({ bus: b, etaS: b.estado === 'detenido' ? null : b.etas[paraderoId].etaS }))
-    .sort((a, b) => (a.etaS ?? Infinity) - (b.etaS ?? Infinity));
-  if (enCamino.length === 0) return null;
-  const { bus, etaS } = enCamino[0];
-  return { bus, texto: `${bus.nombre} · ${bus.disponibles} sillas libres`, eta: etaS != null ? formatearEta(etaS) : (bus.estado === 'detenido' ? 'Detenido' : 'En camino') };
-}
-
 function pintarRuta() {
   if (!rutaId) return;
   pintarVivo();
@@ -269,16 +264,6 @@ function pintarRuta() {
   $('l-buses').replaceChildren(...(buses.length === 0
     ? [h('p', { class: 'vacio' }, 'No hay buses circulando en esta ruta en este momento.')]
     : buses.map(tarjetaBus)));
-
-  $('l-paraderos').replaceChildren(...paraderosDe(rutaId).map((p, i) => {
-    const proximo = proximoA(p.id);
-    return h('button', { type: 'button', class: 'parada', onclick: () => irA(p) },
-      h('span', { class: 'parada__numero' }, String(i + 1)),
-      h('span', { class: 'parada__texto' },
-        h('strong', {}, p.nombre),
-        h('span', { class: `parada__proximo ${proximo ? 'llega' : ''}` }, proximo ? proximo.texto : 'Ningún bus en camino')),
-      proximo?.eta ? h('span', { class: 'parada__eta' }, proximo.eta) : null);
-  }));
 }
 
 $('btn-atras').addEventListener('click', () => {
@@ -290,8 +275,13 @@ $('btn-atras').addEventListener('click', () => {
 
 // ---------------------------------------------------------------- Novedades
 
+function marcarVistas() {
+  for (const n of novedades) vistas.add(claveNovedad(n));
+  pintarBadge();
+}
+
 function pintarBadge() {
-  const nuevas = Math.max(0, novedades.length - vistasNovedades);
+  const nuevas = novedades.filter((n) => !vistas.has(claveNovedad(n))).length;
   $('badge-novedades').hidden = nuevas === 0;
   $('badge-novedades').textContent = nuevas;
 }
@@ -299,13 +289,15 @@ function pintarBadge() {
 function tarjetaNovedad(novedad, anterior) {
   const estilo = ESTILO_NOVEDAD[novedad.tipo] ?? ESTILO_NOVEDAD.otra;
   const ruta = datos.rutas.get(novedad.rutaId);
-  const retraso = novedad.retraso ? ` · retraso estimado ${datos.retrasos[novedad.retraso]}` : '';
-  return h('article', { class: `novedad novedad--${estilo.tono} ${anterior ? 'anterior' : ''}` },
+  const retraso = novedad.retraso && !novedad.superada ? ` · retraso estimado ${datos.retrasos[novedad.retraso]}` : '';
+  const clases = ['novedad', `novedad--${estilo.tono}`, anterior && 'anterior', novedad.superada && 'superada'].filter(Boolean).join(' ');
+  return h('article', { class: clases },
     h('span', { class: 'novedad__icono' }, icono(estilo.icono)),
     h('div', { class: 'novedad__cuerpo' },
       h('div', { class: 'novedad__meta' }, h('strong', {}, datos.tiposNovedad[novedad.tipo]), h('span', { class: 'tenue' }, `${haceCuanto(novedad.t, reloj.ahora())} · ${hora(novedad.t)}`)),
       h('p', { class: 'novedad__titulo' }, `${datos.tiposNovedad[novedad.tipo]} – ${novedad.nombre}`),
-      h('p', { class: 'tenue' }, `${numeroRuta(ruta)} · ${ruta?.nombre ?? novedad.rutaId}${retraso}`)));
+      h('p', { class: 'tenue' }, `${numeroRuta(ruta)} · ${ruta?.nombre ?? novedad.rutaId}${retraso}`),
+      novedad.superada ? h('p', { class: 'novedad__superada' }, icono('check'), `Superado a las ${hora(novedad.superada)}`) : null));
 }
 
 function pintarNovedades() {
@@ -318,8 +310,10 @@ function pintarNovedades() {
 
   const lista = novedades.filter((n) => filtroNovedades === 'Todas' || n.rutaId === filtroNovedades);
   const ahora = reloj.ahora();
-  const recientes = lista.filter((n) => ahora - n.t < RECIENTE_MS);
-  const anteriores = lista.filter((n) => ahora - n.t >= RECIENTE_MS);
+  // "Ahora": activas de los últimos 30 min. Las superadas pasan de una vez a "Anteriores".
+  const esReciente = (n) => !n.superada && ahora - n.t < RECIENTE_MS;
+  const recientes = lista.filter(esReciente);
+  const anteriores = lista.filter((n) => !esReciente(n));
   $('lista-novedades').replaceChildren(...(lista.length === 0
     ? [h('p', { class: 'vacio' }, 'Sin novedades. Aquí aparecen los cierres viales, accidentes y otros imprevistos que reporten los conductores.')]
     : [
@@ -327,9 +321,9 @@ function pintarNovedades() {
       ...recientes.map((n) => tarjetaNovedad(n, false)),
       anteriores.length ? h('p', { class: 'seccion-novedades' }, 'Anteriores') : null,
       ...anteriores.map((n) => tarjetaNovedad(n, true)),
-    ]));
-  if (!$('t-novedades').hidden) vistasNovedades = novedades.length;
-  pintarBadge();
+    ].filter(Boolean))); // replaceChildren escribiría "null" como texto
+  if (!$('t-novedades').hidden) marcarVistas();
+  else pintarBadge();
 }
 
 // ---------------------------------------------------------------- Horarios

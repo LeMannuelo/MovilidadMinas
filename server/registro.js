@@ -6,7 +6,7 @@ import path from 'node:path';
 
 export const COLUMNAS = [
   't_servidor', // hora de llegada (o de generación) en el reloj del servidor
-  'tipo', // posicion | conteo | novedad | paradero | ocupacion | recorrido | reloj | conexion | servidor
+  'tipo', // posicion | conteo | novedad | novedad-superada | paradero | ocupacion | recorrido | reloj | conexion | servidor
   'detalle', // sube/baja, tipo de novedad, entrada/salida, inicio/fin/reanudacion...
   'bus_id',
   'ruta_id',

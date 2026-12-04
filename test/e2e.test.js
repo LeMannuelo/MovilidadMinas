@@ -215,6 +215,23 @@ test('flujo completo: posición, ocupación, detenido, novedad, salas por ruta y
     assert.equal((await tarde.novedadesIniciales)[0].id, novedad.id);
   });
 
+  await t.test('"inconveniente superado" llega al estudiante y al tablero, y la novedad sale del bus', async () => {
+    const inicio = Date.now();
+    const aEstudiante = esperarEvento(estudiante, 'novedad-superada', (n) => n.busId === 'bus-01');
+    const aTablero = esperarEvento(tablero, 'novedad-superada', (n) => n.busId === 'bus-01');
+    const enFlota = esperarEvento(estudiante, 'flota', (m) => busDe(m, 'bus-01') && busDe(m, 'bus-01').novedad === null);
+    const r = await conductor.emitWithAck('superar-novedad', { busId: 'bus-01', rutaId: 'demo-robledo', tEnvio: Date.now() });
+    assert.deepEqual(r, { ok: true, superadas: 1 });
+    const [superada] = await Promise.all([aEstudiante, aTablero, enFlota]);
+    assert.ok(Date.now() - inicio < 2000);
+    assert.equal(superada.tipo, 'cierre-vial');
+    assert.ok(superada.superada >= superada.t);
+    // Ya no queda nada por superar; quien se conecta después la recibe marcada.
+    assert.equal((await conductor.emitWithAck('superar-novedad', { busId: 'bus-01', tEnvio: Date.now() })).ok, false);
+    const tarde = await conectar();
+    assert.equal((await tarde.novedadesIniciales)[0].superada, superada.superada);
+  });
+
   await t.test('la latencia se corrige aunque el reloj del celular esté atrasado 5 s', async () => {
     const atrasado = await conectar({ relojAtrasadoMs: 5000 });
     const r = await atrasado.emitWithAck('iniciar-recorrido', { busId: 'bus-02', rutaId: 'demo-robledo' });
@@ -248,6 +265,9 @@ test('flujo completo: posición, ocupación, detenido, novedad, salas por ruta y
     assert.equal(novedad.detalle, 'cierre-vial');
     assert.equal(novedad.retraso_estimado, '5-15');
     assert.ok(numero(novedad.latencia_ms) < 1000);
+    const [superada] = de('novedad-superada', 'bus-01');
+    assert.equal(superada.detalle, 'cierre-vial');
+    assert.ok(numero(superada.latencia_ms) < 1000);
     assert.equal(filas.filter((f) => f.tipo === 'alerta').length, 0);
     assert.ok(de('paradero', 'bus-01').some((f) => f.detalle === 'entrada' && f.paradero_id === 'minas-porteria-80'));
 

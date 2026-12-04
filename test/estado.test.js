@@ -163,6 +163,24 @@ test('novedad del conductor: lleva la posición del bus y aparece en su resumen'
   assert.equal(flota.novedades()[0].id, novedad.id);
 });
 
+test('"inconveniente superado": cierra las novedades activas del bus y las marca en el historial', () => {
+  const flota = nuevaFlota();
+  flota.iniciarRecorrido({ busId: 'bus-01', rutaId: 'r1' }, T0);
+  posicion(flota, 150, T0);
+  flota.registrarNovedad({ busId: 'bus-01', tipo: 'cierre-vial', retraso: '5-15' }, { t: T0 + 1000 });
+  flota.registrarNovedad({ busId: 'bus-01', tipo: 'otra' }, { t: T0 + 2000 });
+  const { bus, superadas } = flota.superarNovedades({ busId: 'bus-01' }, { t: T0 + 60_000 });
+  assert.equal(bus.busId, 'bus-01');
+  assert.deepEqual(superadas.map((n) => [n.tipo, n.superada]), [['cierre-vial', T0 + 60_000], ['otra', T0 + 60_000]]);
+  assert.equal(flota.resumen(flota.obtener('bus-01'), T0 + 60_000).novedad, null, 'el bus ya no muestra la novedad');
+  assert.ok(flota.novedades().every((n) => n.superada === T0 + 60_000), 'quien se conecte después la ve superada');
+  // Sin novedades activas no hay nada que superar; una novedad nueva vuelve a quedar activa.
+  assert.equal(flota.superarNovedades({ busId: 'bus-01' }, { t: T0 + 61_000 }).superadas.length, 0);
+  flota.registrarNovedad({ busId: 'bus-01', tipo: 'accidente' }, { t: T0 + 70_000 });
+  assert.equal(flota.resumen(flota.obtener('bus-01'), T0 + 70_000).novedad.tipo, 'accidente');
+  assert.equal(flota.superarNovedades({ busId: 'bus-99' }, { t: T0 }).bus, null);
+});
+
 test('resumen final del recorrido: duración, subieron, bajaron, ocupación máxima y novedades', () => {
   const flota = nuevaFlota();
   flota.iniciarRecorrido({ busId: 'bus-01', rutaId: 'r1' }, T0);
@@ -171,7 +189,7 @@ test('resumen final del recorrido: duración, subieron, bajaron, ocupación máx
   const { resumenFinal, eventos } = flota.finalizarRecorrido('bus-01', T0 + 42 * 60_000);
   assert.deepEqual(resumenFinal, {
     rutaId: 'r1', duracionS: 42 * 60, ocupacionMaxima: 3, sillas: 40, subieron: 4, bajaron: 3,
-    novedades: [{ tipo: 'accidente', retraso: null, t: T0 + 5000 }],
+    novedades: [{ tipo: 'accidente', retraso: null, t: T0 + 5000, superada: null }],
   });
   assert.deepEqual(tipos(eventos), ['recorrido:fin']);
   assert.equal(flota.obtener('bus-01'), null);

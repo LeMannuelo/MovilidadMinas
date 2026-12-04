@@ -5,8 +5,8 @@ la recibe y la difunde, y estudiantes y Unidad de Transporte la ven al instante.
 
 | Vista | Para qué | Dónde se abre |
 |---|---|---|
-| `/conductor/` | Envía el GPS cada 10 s, cuenta subidas/bajadas, reporta novedades; mapa con los paraderos | Celular del conductor |
-| `/estudiante/` | Por ruta: paraderos y buses en el mapa, tiempos y sillas libres; novedades y horarios | Cualquier celular |
+| `/conductor/` | Envía el GPS cada 10 s, cuenta subidas/bajadas, reporta novedades y avisa cuando se superan; mapa con los paraderos | Celular del conductor |
+| `/estudiante/` | Por ruta: paraderos y buses en el mapa, y debajo una tarjeta por bus con tiempo y sillas libres; novedades y horarios | Cualquier celular |
 | `/tablero/` | Buses en vivo, novedades, estado de la flota y QR para conectar celulares | Portátil (proyectado) |
 
 El inicio de sesión de las dos apps es simulado: pide el usuario pero no verifica la cuenta (la
@@ -63,6 +63,9 @@ arrastra, el botón **Centrar** vuelve a seguirlo.
   de un paradero. No hay alertas automáticas.
 - **Novedades**: las reporta el conductor (cierre vial, accidente, bus varado u otra, con un retraso
   estimado). Llegan al tablero y a los estudiantes al instante, con la ubicación del bus.
+- **Inconveniente superado**: con una novedad activa, el menú *Reportar novedad* del conductor la muestra
+  con el botón **Inconveniente superado**. Al pulsarlo, la novedad se marca como resuelta, sale del aviso
+  de la ruta y el tablero y los estudiantes reciben la notificación (en verde).
 - Técnicos, en gris: **Iniciando** (aún sin GPS) y **Sin señal** (dejaron de llegar posiciones).
 
 ## Simulador
@@ -73,7 +76,7 @@ GPS falla y para mostrar un ETA realista (caminando, la velocidad no es la de un
 ```powershell
 npm run simular -- --ruta demo-robledo                   # un bus en la ruta demo
 npm run simular -- --todas --vueltas 0                   # un bus por ruta, hasta Ctrl+C
-npm run simular -- --ruta demo-robledo --detencion 45 --novedad cierre-vial --retraso 5-15
+npm run simular -- --ruta demo-robledo --detencion 45 --novedad cierre-vial --retraso 5-15 --superar 30
 npm run simular -- --ruta demo-robledo --bus bus-01 --sin-conteos   # GPS simulado, conteos desde el celular
 npm run simular -- --ayuda
 ```
@@ -109,7 +112,7 @@ npm run resumen -- --bus bus-01 --ultima-sesion
 ```
 
 Calcula los criterios: posición en el tablero en ≤ 15 s (RF-1), ocupación en < 2 s tras pulsar y
-novedad en < 2 s tras enviarla.
+novedad (o aviso de inconveniente superado) en < 2 s tras enviarla.
 
 Para abrir el CSV en Excel use **Datos → Desde texto/CSV**: el separador es la coma y los decimales
 usan punto.

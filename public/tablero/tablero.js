@@ -39,6 +39,15 @@ socket.on('novedad', (novedad) => {
   pintarNovedades(novedad.id);
   mostrarToast(`${datos.tiposNovedad[novedad.tipo]} · ${novedad.nombre} · ${numeroRuta(datos.rutas.get(novedad.rutaId))}`, 'ambar');
 });
+// "Inconveniente superado": la novedad sigue en la lista, marcada como resuelta.
+socket.on('novedad-superada', (novedad) => {
+  const i = novedades.findIndex((n) => n.id === novedad.id);
+  if (i >= 0) novedades[i] = novedad;
+  else novedades.unshift(novedad);
+  if (!datos) return;
+  pintarNovedades(novedad.id);
+  mostrarToast(`Inconveniente superado · ${novedad.nombre} · ${numeroRuta(datos.rutas.get(novedad.rutaId))}`, 'verde');
+});
 
 const nombreParadero = (id) => datos.paraderos[id]?.nombre ?? id;
 const numeroRuta = (ruta) => (ruta?.numero === 'D' ? 'Demo' : `Ruta ${ruta?.numero}`);
@@ -164,19 +173,25 @@ function filaNovedad(novedad, recienLlegada) {
   const estilo = ESTILO_NOVEDAD[novedad.tipo] ?? ESTILO_NOVEDAD.otra;
   const ruta = datos.rutas.get(novedad.rutaId);
   const retraso = novedad.retraso ? ` · retraso ${datos.retrasos[novedad.retraso]}` : '';
+  const clases = ['novedad-fila', `novedad-fila--${estilo.tono}`, recienLlegada && 'reciente', novedad.superada && 'superada'].filter(Boolean).join(' ');
   return h('div', {
-    class: `novedad-fila novedad-fila--${estilo.tono} ${recienLlegada ? 'reciente' : ''}`,
+    class: clases,
     onclick: () => novedad.lat != null && mapa?.easeTo({ center: [novedad.lng, novedad.lat], zoom: 17 }),
   },
   h('span', { class: 'novedad-fila__icono' }, icono(estilo.icono)),
   h('div', { class: 'novedad-fila__cuerpo' },
     h('strong', {}, `${datos.tiposNovedad[novedad.tipo]} · ${novedad.nombre}`),
     h('span', {}, `${numeroRuta(ruta)} · ${ruta?.nombre ?? novedad.rutaId}${retraso}`),
-    h('span', { class: 'tenue', 'data-novedad-t': novedad.t }, `${haceCuanto(novedad.t, reloj.ahora())} · ${hora(novedad.t)}`)));
+    h('span', { class: 'tenue', 'data-novedad-t': novedad.t }, `${haceCuanto(novedad.t, reloj.ahora())} · ${hora(novedad.t)}`),
+    novedad.superada
+      ? h('span', { class: 'novedad-fila__superada' }, icono('check'),
+        `Superado a las ${hora(novedad.superada)} · duró ${formatearDuracion((novedad.superada - novedad.t) / 1000)}`)
+      : null));
 }
 
 function pintarNovedades(idNueva = null) {
-  $('cuenta-novedades').textContent = novedades.length ? `· ${novedades.length} hoy` : '';
+  const activas = novedades.filter((n) => !n.superada).length;
+  $('cuenta-novedades').textContent = novedades.length ? `· ${novedades.length} hoy · ${activas} activa${activas === 1 ? '' : 's'}` : '';
   $('lista-novedades').replaceChildren(...(novedades.length
     ? novedades.slice(0, 20).map((n) => filaNovedad(n, n.id === idNueva))
     : [h('p', { class: 'vacio' }, 'Sin novedades. Los conductores las reportan desde su vista: cierre vial, accidente, bus varado u otra.')]));

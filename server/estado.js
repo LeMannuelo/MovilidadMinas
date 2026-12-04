@@ -134,7 +134,7 @@ export function crearFlota({ datos, config }) {
     const p = bus.posicion;
     const velocidad = p ? velocidadMedia(bus.historial, p.t, config.ventanaVelocidadS) : null;
     const referencia = bus.historial.at(-1) ?? null; // última posición precisa
-    const novedad = bus.novedades.at(-1) ?? null;
+    const novedad = bus.novedades.filter((n) => !n.superada).at(-1) ?? null; // la última que sigue activa
     return {
       busId: bus.busId,
       nombre: bus.nombre,
@@ -182,7 +182,7 @@ export function crearFlota({ datos, config }) {
         sillas: bus.sillas,
         subieron: bus.subieron,
         bajaron: bus.bajaron,
-        novedades: bus.novedades.map((n) => ({ tipo: n.tipo, retraso: n.retraso, t: n.t })),
+        novedades: bus.novedades.map((n) => ({ tipo: n.tipo, retraso: n.retraso, t: n.t, superada: n.superada })),
       };
       return { bus, eventos: cerrarRecorrido(bus, t, 'fin'), resumenFinal };
     },
@@ -253,9 +253,22 @@ export function crearFlota({ datos, config }) {
         t,
         lat: bus.posicion?.lat ?? null,
         lng: bus.posicion?.lng ?? null,
+        superada: null, // hora en que el conductor marcó "Inconveniente superado"
       });
       bus.novedades.push(novedad);
       return { bus, eventos, novedad };
+    },
+
+    /**
+     * "Inconveniente superado": marca como superadas todas las novedades activas del bus (es el mismo
+     * objeto del historial, así que la lista general también queda al día).
+     */
+    superarNovedades({ busId }, { t }) {
+      const bus = flota.get(busId);
+      if (!bus) return { bus: null, superadas: [] };
+      const superadas = bus.novedades.filter((n) => !n.superada);
+      for (const n of superadas) n.superada = t;
+      return { bus, superadas: superadas.map((n) => ({ ...n })) };
     },
 
     marcarDesconectado(socketId) {

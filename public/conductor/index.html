@@ -128,6 +128,18 @@
       <h1 class="titulo">Reportar novedad</h1>
       <p class="subtitulo" id="novedad-contexto">Se adjunta tu ubicación actual</p>
     </div>
+    <!-- Solo si hay una novedad sin resolver: avisar que ya pasó -->
+    <section id="novedad-activa" class="tarjeta novedad-activa" hidden>
+      <div class="novedad-activa__fila">
+        <span class="novedad-activa__icono"><i data-ic="flag"></i></span>
+        <div class="novedad-activa__texto">
+          <span class="tenue">Novedad activa</span>
+          <strong id="novedad-activa-tipo">—</strong>
+          <span class="tenue" id="novedad-activa-desde"></span>
+        </div>
+      </div>
+      <button id="btn-superar" class="boton boton--primario boton--ancho" type="button"><i data-ic="check"></i> Inconveniente superado</button>
+    </section>
     <h2 class="seccion-chica">¿Qué pasó?</h2>
     <div id="tipos-novedad" class="tipos-novedad"></div>
     <h2 class="seccion-chica">Retraso estimado</h2>

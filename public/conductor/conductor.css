@@ -97,3 +97,11 @@
 .resumen > div { display: grid; gap: 4px; padding: 14px; border-radius: 16px; background: var(--superficie-2); }
 .resumen strong { font-size: 1.6rem; font-weight: 700; }
 .resumen__novedades { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--borde); }
+
+/* Novedad activa: avisar "Inconveniente superado" */
+.novedad-activa { display: grid; gap: 14px; background: var(--ambar-suave); border-color: var(--ambar-borde); }
+.novedad-activa__fila { display: flex; align-items: center; gap: 14px; }
+.novedad-activa__icono { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #f2a516; color: #fff; flex: none; }
+.novedad-activa__texto { display: grid; }
+.novedad-activa__texto strong { font-size: 1.15rem; font-weight: 600; color: var(--ambar-texto); }
+.boton--ambar.activa { background: #f2a516; color: #fff; border-color: #f2a516; }

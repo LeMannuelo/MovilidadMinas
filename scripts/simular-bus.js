@@ -5,7 +5,7 @@
 // Ejemplos (el servidor debe estar corriendo):
 //   npm run simular -- --ruta demo-robledo
 //   npm run simular -- --todas --vueltas 0
-//   npm run simular -- --ruta demo-robledo --detencion 45 --novedad cierre-vial
+//   npm run simular -- --ruta demo-robledo --detencion 45 --novedad cierre-vial --superar 30
 //   npm run simular -- --ruta demo-robledo --recorrido logs/registro-2026-11-25.csv
 // Los "--" después de "npm run simular" le indican a npm que lo que sigue es para el script.
 import fs from 'node:fs';
@@ -40,6 +40,7 @@ Cómo simular
   --novedad <tipo>       Reporta una novedad al detenerse (o al llegar al segundo paradero si no
                          hay detención): cierre-vial, accidente, bus-varado u otra.
   --retraso <valor>      Retraso estimado de la novedad: menos-5, 5-15 o mas-15.
+  --superar <s>          Avisa "Inconveniente superado" tantos segundos después de la novedad.
   --vueltas <n>          Número de vueltas (1); 0 = sin fin, hasta Ctrl+C.
   --sin-conteos          No simular subidas ni bajadas: se une al recorrido que el celular ya
                          inició con el mismo --bus (GPS de respaldo, conteos desde el celular).
@@ -75,6 +76,7 @@ try {
       'detencion-en': { type: 'string', default: '0.5' },
       novedad: { type: 'string' },
       retraso: { type: 'string' },
+      superar: { type: 'string' },
       vueltas: { type: 'string', default: '1' },
       'sin-conteos': { type: 'boolean', default: false },
       servidor: { type: 'string', default: `http://localhost:${process.env.PORT || 3000}` },
@@ -287,6 +289,11 @@ async function reportarNovedad(sim, opciones) {
     busId: sim.busId, rutaId: sim.ruta.id, tipo: opciones.novedad, retraso: opciones.retraso ?? null, tEnvio: Date.now(),
   });
   log(sim, r?.ok ? `⚑ novedad reportada: ${opciones.novedad}` : `novedad rechazada: ${r?.error ?? 'sin respuesta'}`);
+  if (!r?.ok || opciones.superarS === null) return;
+  await esperar(opciones.superarS * 1000);
+  if (!sim.enCurso) return;
+  const s = await pedir(sim, 'superar-novedad', { busId: sim.busId, rutaId: sim.ruta.id, tEnvio: Date.now() });
+  log(sim, s?.ok ? '✔ inconveniente superado' : `aviso de superado rechazado: ${s?.error ?? 'sin respuesta'}`);
 }
 
 async function finalizar(sim) {
@@ -364,6 +371,7 @@ async function principal() {
     geocercaM: config.geocercaM,
     novedad: op.novedad ?? null,
     retraso: op.retraso ?? null,
+    superarS: op.superar === undefined ? null : opcionNumerica('superar', 0),
   };
   if (opciones.novedad && !(opciones.novedad in datos.tiposNovedad)) {
     salir(`--novedad debe ser uno de: ${Object.keys(datos.tiposNovedad).join(', ')}`);

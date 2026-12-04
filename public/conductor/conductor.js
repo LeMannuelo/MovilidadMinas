@@ -1,7 +1,7 @@
 // Vista del conductor: el celular es la puerta de enlace (sección 13.2). Envía su posición cada
 // INTERVALO_POSICION_S segundos, los conteos Sube/Baja (que simulan los sensores IR) y las novedades.
 import {
-  ESTILO_NOVEDAD, cargarDatos, cronometro, formatearDuracion, formatearEta, guardarLocal, h, icono, leerLocal,
+  ESTILO_NOVEDAD, cargarDatos, cronometro, formatearDuracion, formatearEta, guardarLocal, h, hora, icono, leerLocal,
   mostrarToast, pintarIconos,
 } from '/comun/util.js';
 import { crearCapaBuses, crearCapaParaderos, crearMapa, encuadrar } from '/comun/mapa.js';
@@ -26,6 +26,8 @@ let ultimaConfirmacion = 0;
 let wakeLock = null;
 let estadoPantalla = 'pendiente';
 let novedadElegida = { tipo: null, retraso: null };
+let novedadActiva = null; // última novedad reportada que aún no se marca como superada
+const idsSuperados = new Set();
 // Mapa del recorrido: paraderos de la ruta y la posición propia
 let mapa = null;
 let capaPropia = null;
@@ -327,6 +329,7 @@ function detenerSensores() {
   ultimoEnvio = 0;
   ultimaConfirmacion = 0;
   ultimoResumen = null;
+  novedadActiva = null;
   capaPropia?.actualizar([]);
 }
 
@@ -442,6 +445,7 @@ function elegirNovedad(cambio) {
 function abrirNovedad() {
   novedadElegida = { tipo: null, retraso: null };
   pintarTiposNovedad();
+  pintarNovedadActiva();
   $('novedad-contexto').textContent = `${numeroRuta(rutaActual())} · ${nombreBus(recorrido.busId)} · se adjunta tu ubicación actual`;
   mostrar('p-novedad');
 }
@@ -454,8 +458,40 @@ async function enviarNovedad() {
     mostrarToast(r?.error ?? 'Sin conexión: la novedad no se envió');
     return;
   }
+  novedadActiva = r.novedad;
+  pintarNovedadActiva();
   mostrarToast('Novedad enviada a la Unidad de Transporte y a los estudiantes');
   mostrar('p-recorrido');
+}
+
+/** "Inconveniente superado": cierra las novedades activas del bus y lo notifica a todos. */
+async function superarNovedad() {
+  $('btn-superar').disabled = true;
+  const r = await pedir('superar-novedad', { busId: recorrido.busId, rutaId: recorrido.rutaId, tEnvio: Date.now() });
+  $('btn-superar').disabled = false;
+  if (!r?.ok) {
+    mostrarToast(r?.error ?? 'Sin conexión: no se pudo avisar');
+    return;
+  }
+  if (novedadActiva) idsSuperados.add(novedadActiva.id);
+  novedadActiva = null;
+  pintarNovedadActiva();
+  mostrarToast('Se avisó que el inconveniente fue superado');
+  mostrar('p-recorrido');
+}
+
+function pintarNovedadActiva() {
+  const activa = Boolean(novedadActiva && recorrido);
+  $('novedad-activa').hidden = !activa;
+  if (activa) {
+    const retraso = novedadActiva.retraso ? ` · retraso ${RETRASO_CORTO[novedadActiva.retraso]}` : '';
+    $('novedad-activa-tipo').textContent = `${datos.tiposNovedad[novedadActiva.tipo]}${retraso}`;
+    $('novedad-activa-desde').textContent = `Reportada a las ${hora(novedadActiva.t)}`;
+  }
+  // En la pantalla del recorrido, el botón recuerda que hay una novedad por cerrar.
+  const boton = $('btn-novedad');
+  boton.classList.toggle('activa', activa);
+  boton.lastChild.textContent = activa ? ' Novedad activa' : ' Reportar novedad';
 }
 
 // ---------------------------------------------------------------- Pintar
@@ -488,6 +524,10 @@ function pintarResumen(bus) {
   if (!bus) return;
   ultimoResumen = bus;
   marcarParaderos(bus);
+  // El servidor dice cuál novedad sigue activa (p. ej., tras recargar la página). Se ignora una que ya
+  // se marcó superada, por si llega una respuesta vieja.
+  novedadActiva = bus.novedad && !idsSuperados.has(bus.novedad.id) ? bus.novedad : null;
+  pintarNovedadActiva();
   if (pendientes === 0) ocupacion = bus.ocupacion; // p. ej., se reinició al llegar al terminal
   sillas = bus.sillas;
   guardarEstado();
@@ -564,6 +604,7 @@ $('ind-pantalla').addEventListener('click', pedirWakeLock);
 $('btn-novedad').addEventListener('click', abrirNovedad);
 $('btn-volver-novedad').addEventListener('click', () => mostrar('p-recorrido'));
 $('btn-enviar-novedad').addEventListener('click', enviarNovedad);
+$('btn-superar').addEventListener('click', superarNovedad);
 $('btn-nuevo').addEventListener('click', mostrarSeleccion);
 $('btn-salir').addEventListener('click', () => {
   usuario = null;

@@ -148,6 +148,7 @@ select.entrada { width: 100%; font-size: 1.05rem; appearance: auto; }
   background: var(--oscuro); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); animation: toast-entra 0.2s ease-out;
 }
 .toast--ambar { background: var(--ambar-suave); color: var(--ambar-texto); border: 1px solid var(--ambar-borde); }
+.toast--verde { background: var(--verde-suave); color: var(--verde-oscuro); border: 1px solid var(--verde-borde); }
 @keyframes toast-entra { from { opacity: 0; transform: translate(-50%, 10px); } }
 
 /* Marcadores del mapa (elementos HTML de MapLibre) */
